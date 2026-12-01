@@ -1,0 +1,124 @@
+# volvo_ewr170: what FS does not state, or states wrongly.
+class = "excavator"
+model = "volvo_ewr170e"
+source = "volvo_ewr170/VolvoEWR170E.xml"
+art = "volvo_ewr170"
+hidden = ["atch", "dynamic hoses", "lb", "lb2", "movingPartsChassi"]
+carrier = ["chassi", "backAxle", "frontChassiMount", "rearChassiMount"]
+body_color = [0.0, 0.39, 0.64, 1.0]
+carrier_mass = 7081.0
+upper_mass = 11219.0
+relief_scale = 1.3
+slew_torque = 75000.0
+design_tool_mass = 500.0
+steering_wheel = "steeringWheel"
+
+[axle]
+node = "frontAxle"
+mass = 800.0
+range = 0.139626
+
+[collision]
+chassiCol = "chassis_tilt"
+bodyCol = "slew"
+cabCol = "slew"
+mainArmCol_01 = "boom_lower"
+secondArmCol_01 = "boom"
+thirdArmCol_01 = "stick"
+
+[gnss]
+gnss_left = [-1.0, 0.9, 1.75]
+gnss_right = [-1.0, -0.9, 1.75]
+
+[paint.textures]
+ewr170 = "ewr_body"
+exterieur_diffuse = "ewr_exterior"
+bielle = "ewr_linkage"
+anschluesse_diffuse = "ewr_fittings"
+gelb = "ewr_yellow"
+rot = "ewr_red"
+interiordecalsewr170e = "ewr_interior"
+
+[paint.skins]
+yellow = "ewr_yellow"
+red = "ewr_red"
+
+[paint.flip]
+stems = ["anschluesse_diffuse", "bielle", "ewr170", "exterieur_diffuse", "gelb", "interiordecalsewr170e", "rot", "swedish_lgf_triangle_normals"]
+
+[paint.cut]
+stems = ["ewr170", "interiordecalsewr170e"]
+
+# [ASM] The masts where the EWR170E's measure-up has them: groups 7 and 8,
+# from the slew axis at pin A height, left [-0.9, -1.0, 0.909] and right
+# [0.9, -1.0, 0.909], as measured up on the real machine (no sheet of it is
+# known). Each foot is 1.0 m behind the slew axis
+# and 0.9 m out, standing on the bodywork there: at the measured height a
+# 0.6 m mast would be 0.4 m (left) and 0.6 m (right) inside the house, so its
+# tip stands that much higher.
+[[mast]]
+slot = "left"
+body = "slew"
+pos = [-1.0, 0.9, 1.423]
+yaw = 180.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "slew"
+pos = [-1.0, -0.9, 1.61]
+yaw = 0.0
+pitch = 0.0
+
+[mast_cable]
+body = "slew"
+pos = [-0.742, 0.35, 1.449]
+
+[display]
+body = "slew"
+pos = [1.0584, 0.6262, 1.2782]
+quat = [0.56157, 0.28273, -0.42969, -0.64812]
+
+[arm.slew]
+mass = 8655.0
+
+[arm.boom_lower]
+mass = 761.9
+offset = [0.0, -0.12, 0.0]
+
+[arm.boom]
+mass = 688.1
+
+[arm.stick]
+mass = 900.0
+
+[arm.bucket]
+mass = 200.0
+
+# [ASM] two ranges as Volvo's wheeled excavators have them, crawl 5 km/h
+# (as it was built) and road 20 km/h; [PUB] 129 kW engine, three quarters
+# of it at the tyres. A hydrostat: it brakes itself hard with the lever let go.
+[transmission]
+forward = [5.0, 20.0]
+start = 1
+coast = 2.0
+response = 0.4
+# [ASM] full lock to 8 km/h; faster, full stick turns it no harder.
+full_lock_speed = 8.0
+
+# What the maker publishes, in its units.
+[published]
+mass = 17950.0  # kg, Volvo brochure 20057819 A: rear parallel blade only, the lightest listed (the mod draws neither blade nor outriggers)
+power = 97.0  # kW at the tyres: three quarters of its 129 kW engine
+rimpull = 107.0  # kN, about 0.6 of its weight
+# Volvo EWR150E/EWR170E Stage V brochure 20057819 A, 5.1 m two-piece boom, 2.6 m arm
+dig_depth = 5.79
+reach_ground = 9.18
+cut_height = 10.12
+dump_height = 7.04
+depth_2440 = 5.69
+wall_depth = 4.68
+tail_swing = 1.79
+wheelbase = 2.6
+gauge = 1.94
+turn_radius = 7.3

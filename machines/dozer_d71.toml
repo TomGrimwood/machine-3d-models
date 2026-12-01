@@ -1,0 +1,230 @@
+# The Komatsu D71PX-24. [PUB] Komatsu specalog EN-D71-71i-24BR02; the rest assumed.
+class = "dozer"
+model = "dozer_d71"
+source = "komatsu_d71/xml/D71PXi.xml"
+art = "komatsu_d71"
+hidden = ["Armature.003", "Bottom Body Bones", "Col", "ExactFillRootNodeDef", "ExactFillRootNodeFuel", "Flags", "ICTrigger", "LeftTrack", "Player", "RightTrack", "ShadowFocusBox", "TopCylinderBones", "leveler"]
+carrier = ["0>1", "0>3", "0>4", "0>0"]
+body_color = [0.95, 0.72, 0.05, 1.0]
+weld = true
+keep_whole = ["chassis_tilt__exc_brand"]
+
+[dozer]
+blade_mass = 1400.0
+cframe_mass = 1600.0
+frame_mass = 2200.0
+roller_mass = 150.0
+track_roller_mass = 70.0
+track_drag = 6000.0
+# [ASM] N m s a side, a sixth of the drag at top speed: 2000 took 107 kW of
+# its 125 at 11 km/h, and it topped out at 9 km/h.
+track_damping = 200.0
+track_armature = 270.0
+traction = 1.0
+relief = 28800000.0
+retract = 0.64
+bulk_modulus = 1000000000.0
+line_volume = 0.001
+valve_delay = 0.08
+back_pressure = 1000000.0
+rate = 0.26179939
+track_y = 1.165
+frame_inner_y = 0.62
+carrier_radius = 0.108
+undercarriage = "UC"
+main_body = "MainBody"
+moldboard = "BladeTwist"
+edge_skip = ["BladeTrimble"]
+
+[dozer.pins]
+lift = [4000.0, 2000.0, 60.0]
+angle = [2000.0, 800.0, 20.0]
+tilt = [2000.0, 800.0, 20.0]
+
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.3235, 1.3965, 0.7728]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.3327, -1.4071, 0.7728]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "middle"
+body = "blade"
+pos = [0.508, -0.0016, 0.958]
+yaw = 90.0
+pitch = 0.0
+
+# The cab's antenna rods, on the roof rack the mod draws on its cab
+# (Body/CabMain/GPS/Intelagent Machine Control, shape `GPS`): across, each
+# side rail's line of bolts (y 0.582 left, -0.573 right); up, the rack's top
+# (3.169). Along (x -0.989) is not drawn [ASM]: on the rails behind the
+# rack's left connector box and right cable clip, between the rearmost two
+# bolts. The mod draws no rods; a top stands on the rack, or on a mast.
+[[mast]]
+slot = "cab_left"
+body = "chassis_tilt"
+pos = [-0.989, 0.582, 3.169]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "cab_right"
+body = "chassis_tilt"
+pos = [-0.989, -0.573, 3.169]
+yaw = 90.0
+pitch = 0.0
+
+[mast_cable]
+body = "chassis_tilt"
+pos = [-0.105, 0.62, 2.45]
+
+[display]
+body = "chassis_tilt"
+pos = [0.0171, -0.2216, 2.3012]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+# Inertial sensors on the Blade, the C-frame and the Body, and the control
+# box's own IMU on the Body. The mod draws none: every place here is [ASM],
+# read off the mod's meshes. Each site is turned so its axes are those of the
+# unit it stands for, judged from its readings with the blade down and raised.
+# A unit reads its site's -z as left, -x as forward, -y as up.
+#
+# The blade's on its back plate, on the centre line (the plate's back at x
+# 0.34, z 0.3): on its side, left down, and the lift tips gravity onto
+# vertical, never longitudinal. So its forward is the blade's left, its up the
+# rear: a quarter turn about z.
+[[imu]]
+name = "imu_blade"
+body = "blade"
+pos = [0.28, 0.0, 0.35]
+quat = [0.70711, 0.0, 0.0, -0.70711]
+
+# The C-frame's on top of its left arm, midway (the arm's top at z 0.70,
+# y 0.5 to 0.77, x 0.8 to 1.2): forward down, and the lift tips gravity onto
+# lateral while vertical hardly moves, so up is across the machine (to its
+# left) and left is the rear.
+[[imu]]
+name = "imu_lift_arm"
+body = "c_frame"
+pos = [1.0, 0.63, 0.72]
+quat = [0.0, 0.70711, 0.0, 0.70711]
+
+# The body's on the cab floor (z 1.93), behind the levers, on the centre line.
+[[imu]]
+name = "imu_cab"
+body = "chassis_tilt"
+pos = [-0.7, 0.0, 1.96]
+
+# The control box's own IMU: the box on the cab's back wall
+# (x -1.33 at z 2.2 to 2.6), right of the seat.
+[[imu]]
+name = "r2"
+body = "chassis_tilt"
+pos = [-1.25, -0.35, 2.25]
+
+# The points a total station shoots in a dozer's measure-up (B the bolt
+# line, C the cutting edge, D the tips, TF and TR the track; the cab rods'
+# and blade masts' targets stand on their
+# masts). The mod draws no targets: every
+# place here is [ASM], read off the model. The tips are the cutting edge's
+# ends (the blade's `edge_l`/`_r`, 3.735 m apart; the brochure's width A,
+# 4.01 m, is the moldboard's). The cutting edge's points 0.3 m in from them;
+# the bolt line's 0.35 m in and 0.12 m up the face from the edge, the face
+# rising 65 deg back (its lowest soil plate, turned 24.9 deg about y).
+[[measure]]
+name = "dl"
+body = "blade"
+pos = [0.7583, 1.8659, -0.4064]
+
+[[measure]]
+name = "dr"
+body = "blade"
+pos = [0.7583, -1.8692, -0.4064]
+
+[[measure]]
+name = "cl"
+body = "blade"
+pos = [0.7583, 1.5659, -0.4064]
+
+[[measure]]
+name = "cr"
+body = "blade"
+pos = [0.7583, -1.5692, -0.4064]
+
+[[measure]]
+name = "bl"
+body = "blade"
+pos = [0.7078, 1.5159, -0.2976]
+
+[[measure]]
+name = "br"
+body = "blade"
+pos = [0.7078, -1.5192, -0.2976]
+
+# TF and TR on the outer ends of the left track's bottom run, targets on the
+# track's outer edge, lined up with a grouser's vertical edge. Read off the
+# model [ASM]: the shoes 0.9 m
+# wide, so the outer edge 0.45 m out from the track's middle; a bottom
+# shoe's outer end from its plate (0.05 m up) to its grouser's tip (on the
+# ground), its middle 0.56 m under the sprocket's centre; the run on the
+# ground from under the sprocket (x 0) to under the idler (3.30); links
+# 0.195 m apart, a grouser's leading edge 0.23 m ahead of the sprocket's
+# centre and every link on from it at rest. TR at the second grouser
+# (0.43 m in), TF at the fifteenth (0.34 m short of the idler): 2.54 m
+# apart (at least 1.5 m). On the frame, not a shoe: the survey
+# is shot standing still.
+[[measure]]
+name = "tf"
+body = "left"
+pos = [2.965, 0.45, -0.56]
+
+[[measure]]
+name = "tr"
+body = "left"
+pos = [0.426, 0.45, -0.56]
+
+[dozer.ram_mass]
+lift = 180.0
+angle_l = 90.0
+angle_r = 90.0
+tilt = 110.0
+top = 50.0
+
+[dozer.bore]
+lift = 0.12
+angle_l = 0.11
+tilt = 0.13
+
+[dozer.cylinders]
+lift = 2
+angle_l = 2
+tilt = 1
+
+# What the maker publishes, in its units.
+[published]
+mass = 23900.0  # kg
+top_speed = 11.0  # km/h forward
+pivot_speed = 3.3  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground
+pump = 235.0  # l/min at rated rpm
+power = 125.0  # kW net, Komatsu D71PXi-24 specalog (168 HP)
+# The brochure draws its drawbar pull only as a chart against speed: no figure.
+unpublished = ["rimpull"]
+# Komatsu D71EX/PX-24 brochure EN-D71-BR01-1226-V6
+blade_width = 4.01  # dimension A, D71PX(i)-24 (4.295 Wide)
+blade_lift = 1.09
+blade_drop = 0.705
+blade_tilt = 0.515
+blade_angle = 24.0
+gauge = 2.23
+track_on_ground = 3.275
+ground_clearance = 0.41
+length = 5.81
+height = 3.33

@@ -1,0 +1,75 @@
+# wheel_loader_l90: the figures the mod does not state.
+# [PUB] Volvo L90H product brochure; [ASM] assumed where it is silent.
+class = "wheel_loader"
+model = "wheel_loader_l90"
+source = "volvo_l90/vehicles/volvo/l90/l90.xml"
+art = "volvo_l90"
+hidden = []
+body_color = [0.96, 0.69, 0.05, 1.0]
+# [ASM] near the L90H's breakout, as wheel loaders' tractive force is.
+
+[wheel_loader]
+# [PUB] working hydraulics relief 26 MPa, pump 196 l/min.
+relief = 26.0e6
+# [ASM] 20.5R25 tyre on its rim.
+wheel_mass = 550.0
+# [ASM] two 90 mm steering rams at 21 MPa, 0.38 m from the pivot: they turn
+# the frames at the mod's 25 deg/s against the tyres' scrub, lock to lock in
+# 3.3 s rolling (an L90H takes 3 to 4). At 60 kN m the scrub held it to 16.
+steer_torque = 100000.0
+# [COR] the mod's stops on the tilt linkage held the bucket to a 5 deg dump
+# at full lift; the links need about 0.47 rad past them for the tilt ram's
+# stroke to be the stop: 46 deg rollback and 40 deg dump at the ground.
+linkage_slack = 0.6
+# [COR] the coupler's stop dumping, rad: 45 deg dumped at full lift [PUB,
+# dump_angle_top below], where the tilt ram's stroke took it to 68.
+dump_stop = 2.27
+# [PUB] the L90H's hydraulic cycle: lower, empty, about 3 s.
+lower_time = 3.0
+
+[wheel_loader.rams.lift]
+# [PUB] two lift cylinders, 130 mm bore.
+bore = 0.13
+count = 2
+mass = 220.0
+
+[wheel_loader.rams.tilt]
+# [PUB] one tilt cylinder, 180 mm bore.
+bore = 0.18
+count = 1
+mass = 180.0
+
+[wheel_loader.bucket]
+source = "volvo_l90/vehicles/volvo/l90Shovel/l90Shovel.xml"
+attacher = "attacherJoint"
+root = "0>"
+# As the tool's, in tools.toml.
+tip = { jl = [-1.3778, 1.2833, 0.0569], jr = [1.3778, 1.2833, 0.0569], z = [0.0, 0.066, -0.193] }
+
+# [PUB] four forward gears to 40 km/h, three reverse; [ASM] the gears' speeds
+# between; [PUB] 129 kW engine, three quarters at the tyres. It works in
+# second. A powershift: engine braking slows it with the lever let go.
+[transmission]
+forward = [6.5, 13.0, 25.0, 40.0]
+reverse = [6.5, 13.0, 25.0]
+start = 2
+coast = 1.0
+response = 0.6
+# [ASM] full lock up to second gear's top; past it full stick asks less, at
+# about the sideways pull of full lock there (0.2 g).
+full_lock_speed = 13.0
+
+# What the maker publishes, in its units.
+[published]
+pump = 196.0  # l/min working hydraulics [PUB]
+power = 97.0  # kW at the tyres: three quarters of its 129 kW engine
+rimpull = 125.0  # kN [ASM]
+# Volvo L60H-L90H Tier 4f brochure, 2.8 m3 bucket, 20.5R25
+mass = 15580.0
+hinge_pin_height = 4.04
+dump_clearance = 2.83
+dump_reach = 1.7
+tipping_load = 11320.0
+tipping_load_turn = 9650.0
+dump_angle_top = 45.0
+ground_clearance = 0.47

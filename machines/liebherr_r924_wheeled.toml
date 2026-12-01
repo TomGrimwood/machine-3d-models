@@ -1,0 +1,103 @@
+# liebherr_r924_wheeled: what FS does not state, or states wrongly.
+class = "excavator"
+model = "liebherr_r924_wheeled"
+source = "liebherr_r924/liebherrR924Mobile.xml"
+art = "liebherr_r924_wheeled"
+carrier = ["liebherrR924_component1", "supportLeft", "supportRight", "supportLeftHydraulic", "supportRightHydraulic"]
+body_color = [0.93, 0.9, 0.82, 1.0]
+carrier_mass = 7840.0
+upper_mass = 16020.0
+counterweight = 5000.0
+slew_torque = 100000.0
+design_tool_mass = 910.0
+carrier_com_x = 0.2
+steering_wheel = "steeringWheel"
+mid_grey_is_body = true
+
+[configs]
+design2 = 1
+
+[gnss]
+gnss_left = [-1.0, 0.9, 1.9]
+gnss_right = [-1.0, -0.9, 1.9]
+
+[paint.textures]
+r924_decals_diffuse = "r924_decals"
+r924interiordecals_diffuse = "r924_interior_decals"
+r924dislay_diffuse = "r924_display"
+
+[paint.over]
+r924_decals_diffuse = [0.93, 0.9, 0.82]
+
+[paint.flip]
+stems = ["r924_decals_diffuse", "r924dislay_diffuse", "r924interiordecals_diffuse"]
+
+[[mast]]
+slot = "left"
+body = "slew"
+pos = [-0.838, 1.162, 1.713]
+yaw = 180.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "slew"
+pos = [0.782, -1.358, 1.644]
+yaw = 0.0
+pitch = 0.0
+
+[mast_cable]
+body = "slew"
+pos = [-0.028, 0.35, 1.74]
+
+[display]
+body = "slew"
+pos = [0.9001, 0.8104, 1.5852]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+[arm.slew]
+mass = 12463.0
+
+[arm.boom_lower]
+# [PUB] Liebherr R 924 Litronic (Gen 5) sheet, 5.90 m mono boom, 2.50 m
+# stick: dig depth 6.39 m, cutting height 9.46 m. The mod's stops (mainArm
+# -75 to 25 deg) give 4.55 and 10.63 m; these give 6.39 and 9.43.
+range = [-0.8727, 1.0472]
+mass = 1214.8
+inertia_skip = ["chassis.050_s0"]
+
+[arm.boom]
+mass = 910.2
+inertia_skip = ["chassis.051"]
+
+[arm.stick]
+mass = 1150.0
+inertia_skip = ["chassis.054"]
+
+[arm.bucket]
+mass = 250.0
+
+# [ASM] two ranges, 5 km/h and 20 km/h, as the EWR170E's; [PUB] 150 kW
+# engine, three quarters at the tyres. A hydrostat, as the EWR170E's.
+[transmission]
+forward = [5.0, 20.0]
+start = 1
+coast = 2.0
+response = 0.4
+
+# The rear axle swings on the mod's third component, as its componentAxleJoint
+# lets it; [ASM] 1000 kg of axle, taken out of the carrier. [ASM] its travel 8
+# deg either way, as the EWR170E's: the mod's rotLimit 4 deg cannot keep four
+# tyres down over a 20 cm bump under one side (5.9 deg over its 1.94 m gauge),
+# and a rear tyre lifted off (the driven doctor's bump.wheel_load). Liebherr's
+# own figure is not found; its A 924 sheets name a lock on a front axle's
+# oscillation, where the mod rocks the rear.
+[axle]
+node = "R924_axis_component3"
+mass = 1000.0
+range = 0.139626
+
+# What the maker publishes, in its units.
+[published]
+power = 112.0  # kW at the tyres: three quarters of its 150 kW engine
+rimpull = 144.0  # kN

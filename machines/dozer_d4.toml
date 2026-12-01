@@ -1,0 +1,160 @@
+# catd4: scaffolded by `machines new` from fs25_cat_next_gen_dozers_pack/FSM_CAT_D4NG_FS25/Catd4.xml.
+# Class `dozer`; class figures start as the dozer_d71's (marked FROM). Lines marked TODO want the
+# maker's published figure. Everything else is read off the mod.
+class = "dozer"
+model = "dozer_d4"
+source = "fs25_cat_next_gen_dozers_pack/FSM_CAT_D4NG_FS25/Catd4.xml"
+art = "dozer_d4"
+body_color = [0.95, 0.72, 0.05, 1.0]
+belt_painted = true
+weld = true  # FROM dozer_d71
+
+[dozer]
+blade_mass = 777.4  # FROM dozer_d71, ×0.56 for its weight
+cframe_mass = 888.4  # FROM dozer_d71, ×0.56 for its weight
+frame_mass = 1221.6  # FROM dozer_d71, ×0.56 for its weight
+roller_mass = 83.3  # FROM dozer_d71, ×0.56 for its weight
+track_roller_mass = 38.9  # FROM dozer_d71, ×0.56 for its weight
+track_armature = 149.9  # FROM dozer_d71, ×0.56 for its weight
+traction = 1.0  # FROM dozer_d71
+relief = 28800000.0  # FROM dozer_d71
+retract = 0.64  # FROM dozer_d71
+bulk_modulus = 1000000000.0  # FROM dozer_d71
+line_volume = 0.001  # FROM dozer_d71
+valve_delay = 0.08  # FROM dozer_d71
+back_pressure = 1000000.0  # FROM dozer_d71
+rate = 0.26179939  # FROM dozer_d71
+frame_inner_y = 0.62  # FROM dozer_d71
+carrier_radius = 0.108  # FROM dozer_d71
+
+[dozer.pins]
+lift = [4000.0, 2000.0, 60.0]  # FROM dozer_d71
+angle = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+tilt = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+
+# The blade's masts, read off the mod's VPAT blade (body `blade`). Its back
+# plate's face is at x 0.21 and closes at z 0.80; the moldboard's lip rises
+# to z 0.91 over its middle (|y| under 0.8). Each end carries a box on the
+# back plate's top (x 0.20 to 0.35, y 0.95 to 1.15, its top flat at z 0.80),
+# where the sides stand, as the D71's stand on its back plate's top: 1.05
+# out, 0.69 of its 1.52 half width (the D71's 0.73 [ASM] falls on the box's
+# outer wall). The middle stands on the lip's top on the centre line.
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.28, 1.05, 0.80]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.28, -1.05, 0.80]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "middle"
+body = "blade"
+pos = [0.42, 0.0, 0.91]
+yaw = 90.0
+pitch = 0.0
+
+# The cab's antenna rods. The mod draws no rack or rail: its roof is flat at
+# z 2.95 (x -1.80 to 0.10, level to y 0.53, edged at 0.55), with a raised
+# panel at z 3.05 over x -1.30 to -0.90. Each mount [ASM] at the roof's rear
+# corner, behind that panel, far enough inside the edge for a mast's 0.15 m
+# foot plate to sit level and whole.
+[[mast]]
+slot = "cab_left"
+body = "chassis_tilt"
+pos = [-1.62, 0.40, 2.95]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "cab_right"
+body = "chassis_tilt"
+pos = [-1.62, -0.40, 2.95]
+yaw = 90.0
+pitch = 0.0
+
+# [ASM] on the cab's left wall under its side window (y 0.72 at z 1.75),
+# towards the front.
+[mast_cable]
+body = "chassis_tilt"
+pos = [-0.65, 0.72, 1.75]
+
+# [ASM] ahead of the seat (x -1.2 to -0.6) by the right front pillar (y -0.4
+# to -0.5 at x -0.6 to -0.2), clear of the dash (x -0.1 on); turned to the
+# seat as the D71's.
+[display]
+body = "chassis_tilt"
+pos = [-0.40, -0.30, 2.25]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+# The inertial sensors as on the D71, each square
+# to its body; every place [ASM], read off the mod's meshes. The blade's
+# behind its back plate (its face at x 0.18 to 0.21), right of the C-frame's
+# ball (|y| under 0.1) and inside the lugs at y 0.3 to 0.5.
+[[imu]]
+name = "imu_blade"
+body = "blade"
+pos = [0.15, 0.20, 0.30]
+
+# The lift arm's on the C-frame (`c_frame`), on top of its left arm (y 0.33
+# to 0.42, z 0.12), midway along it.
+[[imu]]
+name = "imu_lift_arm"
+body = "c_frame"
+pos = [1.0, 0.375, 0.15]
+
+# The body's on the cab floor (z 1.36) behind the seat, before the back
+# wall (x -1.55), on the centre line.
+[[imu]]
+name = "imu_cab"
+body = "chassis_tilt"
+pos = [-1.45, 0.0, 1.39]
+
+# The control box's IMU, the box on the cab's back wall (its face at x -1.55, solid
+# under the rear window's z 1.9), right of the seat, as the D71's.
+[[imu]]
+name = "r2"
+body = "chassis_tilt"
+pos = [-1.50, -0.35, 1.75]
+
+[dozer.ram_mass]
+lift = 99.9  # FROM dozer_d71, ×0.56 for its weight
+angle_l = 50.0  # FROM dozer_d71, ×0.56 for its weight
+angle_r = 50.0  # FROM dozer_d71, ×0.56 for its weight
+tilt = 61.1  # FROM dozer_d71, ×0.56 for its weight
+top = 27.8  # FROM dozer_d71, ×0.56 for its weight
+
+[dozer.bore]
+
+[dozer.cylinders]
+lift = 2  # FROM dozer_d71
+angle_l = 2  # FROM dozer_d71
+tilt = 1  # FROM dozer_d71
+
+# What the maker publishes, in its units. [PUB] Cat D4 spec sheet (the 2019 D4,
+# formerly the D6K2), zeppelin.sk d4_ng_en.pdf: VPAT blade, drawbar, EROPS,
+# 560 mm shoes. The doctor weighed the mod's 8225 kg at 0.55 of its size's.
+[published]
+mass = 13271.0  # kg
+top_speed = 10.0  # km/h forward (hydrostatic, 0-10 both ways)
+pivot_speed = 2.8  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground
+power = 97.0  # kW net, ISO 9249
+rimpull = 205.0  # kN drawbar pull to 1 km/h, its drawbar pull chart [PUB]
+pump = 90.0  # TODO l/min: not published; the scaffold's start
+gauge = 1.77
+track_on_ground = 2.645
+length = 5.0
+height = 2.965
+blade_width = 3.196
+blade_capacity = 3.26
+# [PUB] Cat D4 spec sheet AEXQ3213-03 (04-2023), the VPAT blade: lift height,
+# digging depth, the corner's tilt (8 deg).
+blade_lift = 0.953
+blade_drop = 0.47
+blade_tilt = 0.226

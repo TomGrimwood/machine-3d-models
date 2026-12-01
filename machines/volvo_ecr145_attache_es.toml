@@ -1,0 +1,95 @@
+# volvo_ecr145_attache_es: what FS does not state, or states wrongly.
+class = "excavator"
+base = "volvo_ecr145"
+model = "volvo_ecr145_attache_es"
+source = "volvo_ecr145/xmlFilename/Caterpillar315.xml"
+art = "volvo_ecr145_attache_es"
+hidden = ["Autocollants", "track"]
+carrier = ["0>0"]
+body_color = [0.95, 0.68, 0.05, 1.0]
+carrier_mass = 4800.0
+upper_mass = 10200.0
+counterweight = 3200.0
+relief_scale = 1.3
+slew_torque = 50000.0
+design_tool_mass = 480.0
+origin_shift = [0.0, 0.164, 0.0]
+cab_camera = [0.35, 0.8, 2.0]
+centre_hitch = true
+
+[configs]
+attacherJoint = 1
+design3 = 2
+
+[track]
+left = ["RodaFrenteEsquerda", "RodaMeioEsquerda", "RodaMeio1Esquerda", "RodaMeio2Esquerda", "RodaTrasEsquerda"]
+right = ["RodaFrenteDireita", "RodaMeioDireita", "RodaMeio1Direita", "RodaMeio2Direita", "RodaTrasDireita"]
+link_pitch = 0.15
+bogie_proud = 0.002
+
+[gnss]
+gnss_left = [-1.0, 0.8, 2.0]
+gnss_right = [-1.0, -0.8, 2.0]
+
+[paint.textures]
+volvobras = "ecr_arm_logo"
+details = "ecr_danger"
+balisage_blanc_rouge = "ecr_hazard"
+interior = "ecr_interior"
+logovolvo = "ecr_screen_logo"
+ecrancompteur = "ecr_screen"
+
+[paint.colors]
+"#9" = [0.95, 0.68, 0.05, 1.0]
+"#8" = [0.13, 0.13, 0.14, 1.0]
+Cabine = [0.17, 0.17, 0.18, 1.0]
+Lame = [0.13, 0.13, 0.14, 1.0]
+Coupler_mat = [0.12, 0.12, 0.12, 1.0]
+
+[paint.over]
+volvobras = [0.17, 0.17, 0.18]
+details = [0.17, 0.17, 0.18]
+balisage_blanc_rouge = [0.17, 0.17, 0.18]
+ecrancompteur = [0.02, 0.02, 0.02]
+logovolvo = [0.02, 0.02, 0.02]
+
+[paint.flip]
+stems = ["balisage_blanc_rouge", "details", "ecrancompteur", "interior", "logovolvo", "volvobras"]
+
+[[mast]]
+slot = "left"
+body = "slew"
+pos = [-0.895, 1.055, 1.537]
+yaw = 180.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "slew"
+pos = [0.265, -0.865, 1.535]
+yaw = 90.0
+pitch = 0.0
+
+[mast_cable]
+body = "slew"
+pos = [-0.315, 0.35, 1.557]
+
+[display]
+body = "slew"
+pos = [0.8275, 0.6809, 1.7205]
+quat = [0.56745, 0.27666, -0.42191, -0.65074]
+
+[arm.slew]
+mass = 8091.0
+
+[arm.boom_lower]
+mass = 614.0
+
+[arm.boom]
+mass = 555.0
+
+[arm.stick]
+mass = 726.0
+
+[arm.bucket]
+mass = 200.0

@@ -1,0 +1,22 @@
+# The art never goes in git.
+/assets/
+/input/
+*.zip
+*.i3d
+*.shapes
+*.dds
+*.obj
+*.stl
+*.msh
+*.fbx
+*.png
+*.jpg
+*.jpeg
+*.gdm
+*.ogg
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/target

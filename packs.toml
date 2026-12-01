@@ -1,0 +1,18 @@
+# Each mod archive in the asset bundle, and the folder its files are read from.
+# A pack is found by its name as a ZIP or a RAR, in the bundle or, where the
+# bundle lacks it, in a folder given with `--packs`.
+"EWR170E.zip" = "volvo_ewr170"
+"FS25_LiebherrR924Compact.zip" = "liebherr_r924"
+"FS25_ExcavatorAttachments.zip" = "hex attachments 25"
+"FS22_Excavator_Tools.zip" = "hex attachments 22"
+"FS22_Volvo_ECR145EL_TripleBoom.zip" = "volvo_ecr145"
+"ATC25_Komatsu_D71.zip" = "komatsu_d71"
+"ATC25_JohnDeere335P.zip" = "john_deere_335p"
+"FSM_Komatsu_GD655_FS25_Edit.zip" = "komatsu_gd655"
+"FS25_VolvoFH16Tipper.zip" = "volvo_fh16_tipper"
+"FS17_BBM_RoadGrader.zip" = "bbm_grader_blade"
+"FS25_volvoL90.zip" = "volvo_l90"
+"fs22_komatsu_d375a_fsm.zip" = "fs22_komatsu_d375a_fsm"
+# A pack of three mods, each a ZIP inside it.
+"FS25_CAT_Next_Gen_Dozers_Pack.zip" = "fs25_cat_next_gen_dozers_pack"
+"FS25_LiebherrLR636.zip" = "fs25_liebherrlr636"

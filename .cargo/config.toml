@@ -1,0 +1,3 @@
+# Git dependencies are fetched with git itself, so its credentials apply.
+[net]
+git-fetch-with-cli = true

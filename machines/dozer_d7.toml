@@ -1,0 +1,168 @@
+# catd7: scaffolded by `machines new` from fs25_cat_next_gen_dozers_pack/FS25_CAT_D7NG_FS25/Catd7.xml.
+# Class `dozer`; class figures start as the dozer_d71's (marked FROM). Lines marked TODO want the
+# maker's published figure. Everything else is read off the mod.
+class = "dozer"
+model = "dozer_d7"
+source = "fs25_cat_next_gen_dozers_pack/FS25_CAT_D7NG_FS25/Catd7.xml"
+art = "dozer_d7"
+body_color = [0.95, 0.72, 0.05, 1.0]
+belt_painted = true
+weld = true  # FROM dozer_d71
+
+[dozer]
+# [PUB] the maker's standard shoe, where the mod's crawler wheels are 520 mm.
+shoe_width = 0.61
+blade_mass = 1800.1  # FROM dozer_d71, ×1.29 for its weight
+cframe_mass = 2057.3  # FROM dozer_d71, ×1.29 for its weight
+frame_mass = 2828.8  # FROM dozer_d71, ×1.29 for its weight
+roller_mass = 192.9  # FROM dozer_d71, ×1.29 for its weight
+track_roller_mass = 90.0  # FROM dozer_d71, ×1.29 for its weight
+track_armature = 347.2  # FROM dozer_d71, ×1.29 for its weight
+# [PUB] a correction of the mod, whose blade rides its lift alone: the
+# maker publishes a tilt; its stops from [published] blade_tilt.
+tilt = "published"
+# [PUB] a correction of the mod, whose tracks it draws at 2.25 m and its
+# crawler wheels stand at 2.35: the maker publishes 1.98.
+gauge = "published"
+traction = 1.0  # FROM dozer_d71
+relief = 28800000.0  # FROM dozer_d71
+retract = 0.64  # FROM dozer_d71
+bulk_modulus = 1000000000.0  # FROM dozer_d71
+line_volume = 0.001  # FROM dozer_d71
+valve_delay = 0.08  # FROM dozer_d71
+back_pressure = 1000000.0  # FROM dozer_d71
+rate = 0.26179939  # FROM dozer_d71
+frame_inner_y = 0.62  # FROM dozer_d71
+carrier_radius = 0.108  # FROM dozer_d71
+
+[dozer.pins]
+lift = [4000.0, 2000.0, 60.0]  # FROM dozer_d71
+angle = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+tilt = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+
+# The blade's masts, read off the mod's blade (body `blade`). The SU blade's
+# back plate stands at x 0.05 to 0.10 and closes in a flat top at z 0.92
+# (x 0.04 to 0.18), from which its back slopes up and forward to the
+# moldboard's lip (x 0.39, z 1.39). The sides stand on that flat top, as the
+# D71's stand on its back plate's top; across [ASM]: 1.30 of its 1.75 half
+# width, the D71's share, inside where the wings fall away (1.1 on). The
+# middle stands on the lip's top on the centre line.
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.11, 1.30, 0.92]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.11, -1.30, 0.92]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "middle"
+body = "blade"
+pos = [0.39, 0.0, 1.39]
+yaw = 90.0
+pitch = 0.0
+
+# The cab's antenna rods. The mod draws no rack or rail: its roof is flat
+# (z 3.44) under a raised rear panel at z 3.47 (x -1.70 to -1.28), edged at
+# y 0.77. Each rod [ASM] at that panel's rear corner, inside its edge.
+[[mast]]
+slot = "cab_left"
+body = "chassis_tilt"
+pos = [-1.50, 0.62, 3.47]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "cab_right"
+body = "chassis_tilt"
+pos = [-1.50, -0.62, 3.47]
+yaw = 90.0
+pitch = 0.0
+
+# [ASM] on the cab's left wall (y 0.72), under the handrail (z 2.4), towards
+# the front of the cab.
+[mast_cable]
+body = "chassis_tilt"
+pos = [-0.40, 0.74, 2.30]
+
+# [ASM] before the right joystick, behind the dash's right end (its back at
+# x 0.04), clear of the mod's own Cat screens over the dash and inside the
+# windscreen; turned to the seat as the D71's.
+[display]
+body = "chassis_tilt"
+pos = [-0.08, -0.38, 2.78]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+# The inertial sensors as on the D71, each square
+# to its body; every place [ASM], read off the mod's meshes. The blade's
+# behind its back plate (x 0.10 at z 0 to 0.45), on the centre line.
+[[imu]]
+name = "imu_blade"
+body = "blade"
+pos = [0.04, 0.0, 0.35]
+
+# The lift arm's: this D7 has no C-frame but two push arms outside its
+# tracks, one body (`c_frame`); on the left arm's top rib (y 1.45 to 1.50,
+# z 0.12), ahead of the bracket at x 1.3 to 1.5.
+[[imu]]
+name = "imu_lift_arm"
+body = "c_frame"
+pos = [1.0, 1.475, 0.15]
+
+# The body's on the cab floor (z 1.94), behind the seat's base (x -0.8 to
+# -0.4), on the centre line.
+[[imu]]
+name = "imu_cab"
+body = "chassis_tilt"
+pos = [-1.05, 0.0, 1.97]
+
+# The control box's IMU, the box on the cab's back wall (its face at x -1.27, z
+# 1.95 to 2.65), right of the seat, as the D71's.
+[[imu]]
+name = "r2"
+body = "chassis_tilt"
+pos = [-1.22, -0.35, 2.25]
+
+[dozer.ram_mass]
+lift = 231.4  # FROM dozer_d71, ×1.29 for its weight
+angle_l = 115.7  # FROM dozer_d71, ×1.29 for its weight
+angle_r = 115.7  # FROM dozer_d71, ×1.29 for its weight
+tilt = 141.4  # FROM dozer_d71, ×1.29 for its weight
+top = 64.3  # FROM dozer_d71, ×1.29 for its weight
+
+[dozer.bore]
+
+[dozer.cylinders]
+lift = 2  # FROM dozer_d71
+angle_l = 2  # FROM dozer_d71
+tilt = 1  # FROM dozer_d71
+
+# What the maker publishes, in its units. [PUB] Cat D7 technical specifications
+# (2021 on), Cat CM20240906-ee7d6-7eb98: SU blade, ripper, 610 mm shoes. The
+# doctor weighed the mod's 10225 kg at 0.45 of its size's.
+[published]
+mass = 30731.0  # kg, with SU blade and ripper
+top_speed = 11.4  # km/h, third gear forward
+pivot_speed = 3.5  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground, its first gear
+power = 197.0  # kW net
+pump = 220.0  # l/min, implements
+# Its sheet (AEXQ3734-00, 08-2024) tables 659.2, 490.8, 366.1 and 205.8 kN
+# in 1.0F to 3.0F: the D11's own figures (cat.com, toromontcat.com), 2.2 of
+# the D7's weight, over its own chart's 600 kN top, a 2.5F cell left "X kN",
+# the same table under all three builds. A copy error, so no figure.
+unpublished = ["rimpull"]
+gauge = 1.98
+track_on_ground = 3.02
+length = 5.79
+height = 3.44
+blade_width = 3.64
+blade_capacity = 7.42
+blade_lift = 1.21
+blade_drop = 0.58
+blade_tilt = 0.5

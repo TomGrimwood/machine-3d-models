@@ -1,0 +1,108 @@
+# ctl_jd335p: the figures the mod does not state.
+class = "loader"
+model = "ctl_jd335p"
+source = "john_deere_335p/xml/335P.xml"
+art = "john_deere_335p"
+hidden = ["Col", "ExactFillRootNode", "IC", "LeftTrackNode", "Player", "PlayerTrigger", "RightTrackNode", "ShadowFocusBox"]
+carrier = ["0>0", "0>2", "0>3", "0>4"]
+body_color = [0.98, 0.7, 0.05, 1.0]
+force_visible = ["Rot Wheels", "UnderCarriage", "UC"]
+
+[configs]
+wheel = 4
+
+[paint.textures]
+deere = "jd_deere_decal"
+"deere logo" = "jd_logo_decal"
+driversidedoor = "jd_door_left_decal"
+passangerdoor = "jd_door_right_decal"
+
+[paint.colors]
+AATSCJOHNDEEREYELLOW = [0.98, 0.7, 0.05, 1.0]
+AATSCDeereGray = [0.2, 0.21, 0.22, 1.0]
+DeereGray = [0.2, 0.21, 0.22, 1.0]
+AATSCBlackMetal = [0.07, 0.07, 0.07, 1.0]
+"AA TSCBlackPlastic" = [0.05, 0.05, 0.05, 1.0]
+AATSCBlackPlastic = [0.05, 0.05, 0.05, 1.0]
+AATSCBlackRubber = [0.04, 0.04, 0.04, 1.0]
+rubberMat = [0.04, 0.04, 0.04, 1.0]
+rubberBlackMat = [0.04, 0.04, 0.04, 1.0]
+"AA TSCChrome" = [0.75, 0.76, 0.78, 1.0]
+AATSCChrome = [0.75, 0.76, 0.78, 1.0]
+chromeMat = [0.75, 0.76, 0.78, 1.0]
+"calibratedGlossPaintMat.001" = [0.98, 0.7, 0.05, 1.0]
+AATSCRedMetal = [0.7, 0.03, 0.03, 1.0]
+AATSCReflectorRed = [0.8, 0.05, 0.05, 1.0]
+ATSCOrangePlastic = [0.95, 0.45, 0.05, 1.0]
+ATSCLeather = [0.1, 0.1, 0.1, 1.0]
+plasticPaintedMat = [0.08, 0.08, 0.08, 1.0]
+
+[paint.flip]
+stems = ["deere", "deere logo", "driversidedoor", "passangerdoor"]
+
+[paint.cut]
+stems = ["deere", "deere logo", "driversidedoor", "passangerdoor"]
+
+[loader]
+claim = ["0>3|6"]
+tool_mass = 290.0
+hinge_pin_height = 3.3528
+tipping_load = 5221.0
+com_height = 0.65
+relief = 24131649.5
+belly = [-1.9, 0.55, 0.5, 0.55]
+cylinders = 2
+
+[loader.part_mass]
+boom = 70.0
+lift_arm = 480.0
+coupler = 110.0
+
+[loader.ram_mass]
+lift = 90.0
+tilt = 60.0
+strut = 25.0
+
+[loader.breakout]
+lift = 37809.887
+tilt = 61385.4636
+
+[loader.bore_limit]
+lift = 0.0762
+tilt = 0.0889
+
+[loader.pins]
+boom = [600.0, 300.0, 10.0]
+lift_arm = [300.0, 150.0, 5.0]
+coupler_tilt = [300.0, 150.0, 4.0]
+
+[loader.bucket]
+source = "john_deere_335p/xml/Bucket.xml"
+attacher = "AttacherJoint"
+root = "0>"
+
+[loader.tracks]
+shoe_width = 0.45
+link_pitch = 0.1
+roller_mass = 30.0
+
+[mast_cable]
+body = "chassis_tilt"
+pos = [0.205, 0.45, 1.8]
+
+[display]
+body = "chassis_tilt"
+pos = [0.1568, -0.2103, 1.5206]
+quat = [0.55926, 0.24482, -0.4327, -0.66337]
+
+# What the maker publishes, in its units.
+[published]
+mass = 5584.0  # kg
+top_speed = 13.7  # km/h, high range
+pump = 94.6  # l/min, 25 gpm standard flow
+# John Deere 335 P-Tier spec sheet MK335CAU
+hinge_pin_height = 3.35
+tipping_load = 5221.0
+rated_capacity = 1827.0
+dump_angle_top = 48.0
+rollback_ground = 35.0

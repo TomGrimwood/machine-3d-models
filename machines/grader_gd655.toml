@@ -1,0 +1,110 @@
+# The Komatsu GD655-6. [PUB] Komatsu specalog; the rest assumed.
+class = "grader"
+model = "grader_gd655"
+source = "komatsu_gd655/komatsu_gd655.xml"
+art = "komatsu_gd655"
+hidden = ["Attacher", "Col", "Sign", "ai", "cameras", "camerasInte", "edit1", "exactFillRootNodeFuel", "exhaustParticleNode", "exitPoint", "fillUnit", "leveler", "playerRootTrans", "shadowFocusBox"]
+body_color = [0.95, 0.72, 0.05, 1.0]
+weld = true
+# [ASM] 70 kN m on its 0.75 m tyres, as it was built before the tyre rules.
+
+[paint.colors]
+Tires = [0.06, 0.06, 0.06, 1.0]
+
+[grader]
+ram_mass = 60.0
+bar_mass = 20.0
+articulation = 0.43633231
+oscillation = 0.27925268
+lean = 0.31415927
+steer = 0.85521133
+bank = 0.43633231
+lift_above = 0.48
+cut_below = 0.65
+circle_turns = 100.0
+rest_pitch = -0.52359878
+pitch = [-0.17453293, 0.52359878]
+rake = 0.38397244
+shift = 0.65
+column_lag = 0.08
+# [PUB] Komatsu GD655-6: blade down pressure 6,940 kg (base GVW).
+blade_down = 68060.0
+
+[grader.mass]
+front_frame = 2600.0
+front_axle = 900.0
+drawbar = 700.0
+circle = 900.0
+pitch = 200.0
+blade = 1100.0
+tandem = 700.0
+wheel = 350.0
+knuckle = 120.0
+
+[grader.rate]
+blade_lift = 0.09
+blade_tilt = 0.15
+circle = 0.35
+blade_pitch = 0.25
+blade_shift = 0.3
+articulation = 0.25
+lean_left = 0.25
+steer_cmd = 0.6
+
+[grader.force]
+blade_lift = 180000.0
+blade_tilt = 400000.0
+circle = 150000.0
+blade_pitch = 150000.0
+blade_shift = 80000.0
+articulation = 400000.0
+lean_left = 50000.0
+steer_cmd = 150000.0
+
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.241, 1.462, 0.29]
+yaw = 90.0
+pitch = 30.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.241, -1.462, 0.29]
+yaw = 90.0
+pitch = 30.0
+
+[mast_cable]
+body = "chassis_tilt"
+pos = [1.248, 0.72, 2.75]
+
+[display]
+body = "chassis_tilt"
+pos = [1.5903, -0.3514, 2.6937]
+quat = [0.47104, 0.22134, -0.52737, -0.67157]
+
+# [PUB] eight forward gears to 44 km/h, eight reverse; [ASM] their speeds
+# between, as Komatsu's specalog lays them; [PUB] 163 kW engine, three
+# quarters at the tyres. It grades in fifth (16 km/h, as it was built).
+[transmission]
+forward = [3.4, 5.1, 7.4, 10.9, 16.0, 23.6, 32.9, 44.1]
+start = 5
+coast = 1.0
+response = 0.6
+# [ASM] full lock to 12 km/h; faster, full stick turns it no harder.
+full_lock_speed = 12.0
+
+# What the maker publishes, in its units.
+[published]
+mass = 15700.0  # kg
+power = 122.0  # kW at the tyres: three quarters of its 163 kW engine
+rimpull = 93.0  # kN [ASM]
+# Komatsu GD655-7 Tier 4 Final brochure
+grader_lift = 0.48
+grader_cut = 0.615
+blade_pitch_range = 45.0
+circle_rotation = 360.0
+turn_radius = 7.4
+wheelbase = 6.495
+gauge = 2.17

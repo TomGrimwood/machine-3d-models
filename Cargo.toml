@@ -1,0 +1,6 @@
+[workspace]
+members = ["crates/machines"]
+resolver = "3"
+
+[profile.release]
+debug = 1

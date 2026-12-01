@@ -1,0 +1,87 @@
+# loader_lr636: the Liebherr LR 636 Litronic crawler loader. Its store file
+# bundles the tractor with its arm (`arm.xml`) and bucket; the bucket is the
+# catalog's tool (tools.toml), hung on the arm's coupler.
+# [PUB] Liebherr's LR 636 data sheet (S/published-figures.md); [ASM] assumed
+# where it is silent.
+class = "crawler_loader"
+model = "loader_lr636"
+source = "fs25_liebherrlr636/liebherrLR636.xml"
+bundle = "fs25_liebherrlr636/lr636loader.xml"
+art = "loader_lr636"
+body_color = [0.95, 0.72, 0.05, 1.0]
+weld = true
+
+[crawler_loader]
+# [ASM] 30 MPa working relief, as Liebherr's crawler loaders.
+relief = 30.0e6
+# [COR] the bellcrank's stops at its four-bar's toggle, 54 deg past the
+# mod's: at 0.6 the ram drove it past and the bucket came back, 31 deg
+# dumped at full lift; at the toggle 44 (dump_angle_top below).
+linkage_slack = 0.33
+# [COR] the tilt ram's drawn stroke out, rolling back, less 60 mm: 30 deg
+# rolled back at the ground, 47 at full lift. At the drawn end the bucket
+# rolled back 60 deg and its box met the chassis's halfway up, holding the
+# lift at its relief; 0.3 m further it locked the linkage at the ground.
+tilt_reach = [0.0, -0.06]
+# [PUB] 560 mm shoes; [ASM] a 175 mm pitch, 120 mm grouser.
+shoe_width = 0.56
+shoe_pitch = 0.175
+shoe_thickness = 0.12
+# [ASM] the arm let down empty in about 3 s, as a loader of its size.
+lower_time = 3.0
+# [ASM] its edge 0.1 m under the ground at the arm's bottom stop, as crawler
+# loaders of its size dig. The mod's stop held the level bucket 0.17 m up.
+dig_depth = 0.1
+
+[crawler_loader.part_mass]
+# [ASM] the arm and the quick coupler, as a loader of its size carries.
+boom = 2400.0
+coupler = 350.0
+secondArm = 150.0
+secondArmPart = 80.0
+
+[crawler_loader.rams.lift]
+# [ASM] two 130 mm lift rams.
+bore = 0.13
+count = 2
+mass = 500.0
+
+[crawler_loader.rams.tilt]
+# [ASM] one 160 mm tilt ram.
+bore = 0.16
+count = 1
+mass = 300.0
+
+[crawler_loader.bucket]
+source = "fs25_liebherrlr636/bucketFront.xml"
+attacher = "attacherJoint"
+root = "0>"
+# As the tool's, in tools.toml.
+tip = { jl = [-1.25, 1.5, -0.09], jr = [1.25, 1.5, -0.09], z = [0.0, 0.4, -0.17] }
+
+# Its 3-shank radial ripper on its back component. [PUB] penetration 365 mm,
+# clearance 883 mm. [ASM] its mass.
+[ripper]
+mass = 1500.0
+# [COR] the mod's `ripperJoint` stops (-32..30, - raising), to the published
+# reach. Built carried at -36, its shanks 0.94 m clear.
+lift_range = [-36.0, 15.0]
+published = { penetration = 0.365, clearance = 0.883 }
+
+[published]
+mass = 21870.0  # kg, with the 2.4 m3 bucket [PUB]
+top_speed = 10.0  # km/h [PUB]
+pivot_speed = 3.0  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground
+power = 135.0  # kW [PUB]
+pump = 234.0  # l/min [PUB]
+rimpull = 280.0  # kN drawbar pull [PUB]
+gauge = 1.83
+track_on_ground = 2.58
+length = 7.13
+height = 3.33
+bucket_capacity = 2.4
+tipping_load = 14950.0
+dump_clearance = 3.059
+# [ASM] dumped 45 deg at full lift, as loaders are rated (SAE J732): the
+# data sheet's dump clearance is at it.
+dump_angle_top = 45.0

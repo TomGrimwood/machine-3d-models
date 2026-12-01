@@ -1,0 +1,97 @@
+# liebherr_r924_tracked_1pc: what FS does not state, or states wrongly.
+class = "excavator"
+model = "liebherr_r924_tracked_1pc"
+source = "liebherr_r924/liebherrR924Compact.xml"
+art = "liebherr_r924_tracked_1pc"
+hidden = ["rotatingParts", "tensionBeltMesh", "tensionBeltMesh.001", "tensionBeltMesh.002", "tensionBeltMesh.003", "tensionBeltMesh.004", "tensionBeltMesh.005"]
+carrier = ["liebherrR924_component1"]
+body_color = [0.93, 0.9, 0.82, 1.0]
+carrier_mass = 7552.0
+upper_mass = 15408.0
+counterweight = 5000.0
+slew_torque = 100000.0
+design_tool_mass = 910.0
+carrier_com_x = 0.2
+mid_grey_is_body = true
+
+fixed_tools = ["thirdArmPhy"]
+[configs]
+design2 = 1
+design = 2
+
+[track]
+left = ["wheelLeft1", "wheelLeft2", "wheelLeft3", "wheelLeft4"]
+right = ["wheelRight1", "wheelRight2", "wheelRight3", "wheelRight4"]
+link_pitch = 0.15
+bogie_proud = 0.002
+# [PUB] Liebherr R 924 Litronic (Gen 5) sheet: 5 km/h high range.
+
+[gnss]
+gnss_left = [-1.0, 0.9, 1.9]
+gnss_right = [-1.0, -0.9, 1.9]
+
+[paint.textures]
+r924_decals_diffuse = "r924_decals"
+r924interiordecals_diffuse = "r924_interior_decals"
+r924dislay_diffuse = "r924_display"
+
+[paint.over]
+r924_decals_diffuse = [0.93, 0.9, 0.82]
+
+[paint.flip]
+stems = ["r924_decals_diffuse", "r924dislay_diffuse", "r924interiordecals_diffuse"]
+
+[[mast]]
+slot = "left"
+body = "slew"
+pos = [-0.938, 1.162, 1.513]
+yaw = 180.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "slew"
+pos = [0.682, -1.358, 1.444]
+yaw = 0.0
+pitch = 0.0
+
+[mast_cable]
+body = "slew"
+pos = [-0.128, 0.35, 1.54]
+
+[display]
+body = "slew"
+pos = [0.8464, 0.7782, 1.3581]
+quat = [0.55797, 0.26219, -0.43437, -0.6567]
+
+[arm.slew]
+mass = 12176.0
+
+[arm.boom]
+# [PUB] Liebherr R 924 Litronic (Gen 5) sheet, 5.90 m mono boom, 2.50 m
+# stick: dig depth 6.39 m, cutting height 9.46 m. The mod's stops (mainArm
+# -75 to 25 deg) give 4.55 and 10.63 m; these give 6.39 and 9.43.
+range = [-0.8727, 1.0472]
+mass = 1800.0
+inertia_skip = ["chassis.050_s0", "chassis.051"]
+
+[arm.stick]
+mass = 1150.0
+inertia_skip = ["chassis.054"]
+
+[arm.bucket]
+mass = 250.0
+
+# What the maker publishes, in its units.
+[published]
+mass = 24225.0  # kg (53 407 lb), Liebherr R 924 Compact US datasheet 2006: HD-SL undercarriage, no blade, 20 in pads, 18'8" boom
+top_speed = 5.0  # km/h high range [PUB]
+pivot_speed = 2.6  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground
+# Liebherr R 924 Compact US datasheet 2006, 18'8" mono boom, 9'8" stick
+dig_depth = 6.81
+reach_ground = 10.01
+cut_height = 11.71
+dump_height = 8.66
+tail_swing = 1.7
+gauge = 2.39
+track_on_ground = 3.76

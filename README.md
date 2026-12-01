@@ -1,0 +1,60 @@
+# machine-3d-models
+
+Builds 3D models of earthmoving machines and their tools: MuJoCo MJCFs and
+their meshes. This repo is code and short specs. All the art comes from a zip
+that is **never committed**.
+
+```bash
+git clone https://github.com/TomGrimwood/machine-3d-models.git
+cd machine-3d-models
+cargo run --release -p machines -- --bundle /path/to/asset-packs.zip -o /path/to/assets
+```
+
+Name machines or tools after the paths to build only those.
+
+## The bundle
+
+`asset-packs.zip` holds:
+
+- `URLS.txt`: every mod pack, its author and where it was downloaded from.
+- `assets/fs_packs/`: the original Farming Simulator mod zips, unmodified.
+  They are third-party work: do not commit or publish them.
+- `assets/`: FS's shared wheels, and the thumbnails, wear maps and world the
+  app loads as they are.
+
+## Layout
+
+```text
+crates/machines/   the class rules (excavator, dozer, loader, grader, truck,
+                   grader blade, tool), bucket measuring, the catalog
+machines/*.toml    one machine each: what its mod does not state
+tools.toml         the tools shipped, and what their mods do not state
+packs.toml         each mod zip and the folder it unpacks to
+```
+
+Reading FS's files is the generic [`i3d-to-mjcf`](https://github.com/TomGrimwood/i3d-to-mjcf) crate. What a mod
+states (arms, rams, wheels, couplers, cameras) is read from it; a spec holds only
+published figures, paint and real corrections.
+
+How wheels and tracks get from a mod to the MJCF, the machine doctor that
+checks every build (`machines doctor`), and adding a machine (`machines new`):
+[docs/running-gear.md](docs/running-gear.md).
+
+A new mod, start to finish: [docs/converting-a-mod.md](docs/converting-a-mod.md).
+Read it before the first command.
+
+Three tools beside the build, none of which changes what it writes:
+`machines inspect <mod>` (what a mod states, with the game's own meaning of
+each key), `machines doctor <machine>` (what is wrong with a built machine,
+as jobs to do), and the lock (`machines/models.lock`: every build says which
+models a change moved; `--relock` keeps them).
+
+A build writes `<name>.xml`, `downscaled/`, `full_detail/`, `fs/<pack>/`,
+`fs/catalog.toml` and `fs/dig_tools.toml`.
+
+`full_detail/` is what a simulator draws: every mesh cut by meshopt as far as
+its own stop rules allow (`crates/machines/src/decimate.rs`), with smooth
+normals split at creases; `full_detail/cut.tsv` says what stopped each one.
+`downscaled/`, which the MJCFs name and the physics compiles, is a fixed
+quarter cut and is not touched. `MACHINES_UNCUT=1` keeps `full_detail/` whole,
+for comparing; `machines cut <assets>` cuts a folder built that way.

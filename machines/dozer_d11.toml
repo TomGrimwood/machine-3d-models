@@ -1,0 +1,191 @@
+# catd11: scaffolded by `machines new` from fs25_cat_next_gen_dozers_pack/ACM_Cat_D11_NextGen/CatD11.xml.
+# Class `dozer`; class figures start as the dozer_d71's (marked FROM). Lines marked TODO want the
+# maker's published figure. Everything else is read off the mod.
+class = "dozer"
+model = "dozer_d11"
+source = "fs25_cat_next_gen_dozers_pack/ACM_Cat_D11_NextGen/CatD11.xml"
+bundle = "fs25_cat_next_gen_dozers_pack/ACM_Cat_D11_NextGen/CatD11NG.xml"
+art = "dozer_d11"
+body_color = [0.95, 0.72, 0.05, 1.0]
+belt_painted = true
+weld = true  # FROM dozer_d71
+
+[dozer]
+# [PUB] the maker's 710 mm shoe, where the mod's crawler wheels are 620 mm.
+shoe_width = 0.71
+blade_mass = 6245.2  # FROM dozer_d71, ×4.46 for its weight
+cframe_mass = 7137.3  # FROM dozer_d71, ×4.46 for its weight
+frame_mass = 9813.8  # FROM dozer_d71, ×4.46 for its weight
+roller_mass = 669.1  # FROM dozer_d71, ×4.46 for its weight
+track_roller_mass = 312.3  # FROM dozer_d71, ×4.46 for its weight
+track_armature = 1204.4  # FROM dozer_d71, ×4.46 for its weight
+traction = 1.0  # FROM dozer_d71
+relief = 28800000.0  # FROM dozer_d71
+retract = 0.64  # FROM dozer_d71
+bulk_modulus = 1000000000.0  # FROM dozer_d71
+line_volume = 0.001  # FROM dozer_d71
+valve_delay = 0.08  # FROM dozer_d71
+back_pressure = 1000000.0  # FROM dozer_d71
+rate = 0.26179939  # FROM dozer_d71
+# [PUB] a correction of the mod, whose blade rides its lift alone: the
+# maker publishes a tilt; its stops from [published] blade_tilt.
+tilt = "published"
+frame_inner_y = 0.62  # FROM dozer_d71
+carrier_radius = 0.108  # FROM dozer_d71
+
+[dozer.pins]
+lift = [4000.0, 2000.0, 60.0]  # FROM dozer_d71
+angle = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+tilt = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+
+# The blade's masts, read off the mod's 11U blade (body `blade`, whose frame
+# stands 0.10 m left of the blade's middle: every y here is from the frame).
+# Its back plate stands at x -0.12 to z 1.4, then slopes up and forward to
+# z 1.7, over which the moldboard's spill guard rises to its top edge (x
+# 0.28 to 0.34, z 2.26 from y -2.0 to 1.9, braced from behind every 0.3 m;
+# the wings fall to 1.5 at their tips). The middle stands on that top edge
+# on the blade's middle. The sides stand on the flat at each end of the
+# blade's top, outboard of the guard's last upright, over the end bit (x
+# 0.40 to 0.85, y 2.70 to 3.10 and -2.90 to -3.30, a plate at z 1.49 to
+# 1.50 inside a rim at 1.53, measured), on its middle.
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.60, 2.90, 1.50]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.60, -3.10, 1.50]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "middle"
+body = "blade"
+pos = [0.31, -0.10, 2.26]
+yaw = 90.0
+pitch = 0.0
+
+# The cab's antenna rods. The mod draws no rack or rail: the ROPS's canopy
+# over the cab is flat at z 4.70 (x -1.40 to -0.60, edged at y 1.05), with a
+# work lamp at each rear corner (x -1.35 to -1.15, y 0.70 to 0.90) and lumps
+# at its front corners (x -0.9 on, y 0.7 out), and a raised box down its
+# middle (|y| under 0.3). Each mount [ASM] on the level field between that box
+# and the lumps (x -1.0 to -0.65, y 0.35 to 0.65), a mast's 0.15 m foot plate
+# whole on it and 0.1 m clear of each.
+[[mast]]
+slot = "cab_left"
+body = "chassis_tilt"
+pos = [-0.82, 0.48, 4.70]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "cab_right"
+body = "chassis_tilt"
+pos = [-0.82, -0.48, 4.70]
+yaw = 90.0
+pitch = 0.0
+
+# [ASM] on the ROPS's left rear post (its outer face at y 1.02, x -1.3 to
+# -0.9), under the canopy, where the rods' cables come down.
+[mast_cable]
+body = "chassis_tilt"
+pos = [-1.10, 1.04, 3.60]
+
+# [ASM] before the right console (x -1.0 to -0.6, y -0.4 to -0.6, z 3.5),
+# left of the right front post (y -0.5 to -0.7), clear of the dash (x 0 on);
+# turned to the seat as the D71's.
+[display]
+body = "chassis_tilt"
+pos = [-0.30, -0.32, 3.72]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+# The inertial sensors as on the D71, each square
+# to its body; every place [ASM], read off the mod's meshes. The blade's
+# behind its back plate (x -0.12 at z 0.4 to 0.6), on the blade's middle.
+[[imu]]
+name = "imu_blade"
+body = "blade"
+pos = [-0.18, -0.10, 0.50]
+
+# The lift arm's: this D11 has no C-frame but two push arms outside its
+# tracks, one body (`c_frame`, whose frame stands on the left arm); on the
+# left arm's top (y -0.15 to 0.10, z 0.15), ahead of its trunnion and behind
+# the bracket at x 2.
+[[imu]]
+name = "imu_lift_arm"
+body = "c_frame"
+pos = [1.1, -0.03, 0.18]
+
+# The body's on the cab floor (z 2.79), behind the seat, before the back
+# wall (x -1.40), on the centre line.
+[[imu]]
+name = "imu_cab"
+body = "chassis_tilt"
+pos = [-1.25, 0.0, 2.82]
+
+# The control box's IMU, the box on the cab's back wall (its face at x -1.40),
+# right of the seat, as the D71's.
+[[imu]]
+name = "r2"
+body = "chassis_tilt"
+pos = [-1.35, -0.35, 3.10]
+
+[dozer.ram_mass]
+lift = 803.0  # FROM dozer_d71, ×4.46 for its weight
+angle_l = 401.5  # FROM dozer_d71, ×4.46 for its weight
+angle_r = 401.5  # FROM dozer_d71, ×4.46 for its weight
+tilt = 490.7  # FROM dozer_d71, ×4.46 for its weight
+top = 223.0  # FROM dozer_d71, ×4.46 for its weight
+
+[dozer.bore]
+
+[dozer.cylinders]
+lift = 2  # FROM dozer_d71
+angle_l = 2  # FROM dozer_d71
+tilt = 1  # FROM dozer_d71
+
+# What the maker publishes, in its units. [PUB] Cat D11 (2021 on), Cat's
+# table as trakindo.co.id/d11 and toromontcat.com give it: 11U ABR blade,
+# single-shank ripper, 710 mm shoes. The doctor weighed the mod's 4000 kg at
+# 0.12 of its size's.
+[published]
+mass = 106614.0  # kg, with blade and single-shank ripper
+top_speed = 12.2  # km/h, third gear forward
+pivot_speed = 4.0  # km/h each belt counter-rotating at full steer [ASM]: not published; its first gear (4.0 km/h), as the D7's
+power = 634.0  # kW net forward (714 in reverse)
+pump = 670.0  # l/min
+rimpull = 659.2  # kN drawbar pull, first gear
+gauge = 2.896
+track_on_ground = 4.444
+length = 8.579
+height = 4.723
+# The mod draws its ROPS roof at 4.9 m and lamps and a light bar on it to
+# 5.08 m; the hull is weighed under the published height all the same.
+drawn_off = { height = "the mod draws its ROPS roof at 4.9 m and lamps on it to 5.08 m" }
+# [PUB] Cat D11 spec sheet AEXQ4647-01 (09-2026), the 11U ABR blade at
+# standard pitch, the one the mod draws and the operating weight is with
+# (these were the 11SU's 5,584 mm and 27.2 m3): width over end bits,
+# capacity, ground clearance at nominal pitch, digging depth, the left
+# corner's tilt (18.3 deg).
+blade_width = 6.34
+blade_capacity = 34.4
+blade_lift = 1.668
+blade_drop = 0.661
+blade_tilt = 1.932
+
+# Its single-shank ripper, on the tractor's own tools, the shank the bundled
+# Ripper.xml. [PUB] Cat's table as for [published]: penetration 1,612 mm,
+# penetration force 294 kN, pry-out 661 kN. Its mass is assumed: about a
+# tenth of the machine's, no sheet giving it.
+[ripper]
+mass = 10500.0
+lift_range = [-50.0, 16.0]
+# [PUB] a correction of the mod, whose bundled shank reaches 1.47 m at its
+# low stop: Cat publishes 1.61 m; the shank pinned that much lower.
+pocket = "published"
+published = { penetration = 1.612, penetration_force = 294.0, pryout_force = 661.0 }

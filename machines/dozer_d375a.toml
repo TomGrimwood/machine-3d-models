@@ -1,0 +1,177 @@
+# 375adozer: scaffolded by `machines new` from fs22_komatsu_d375a_fsm/375ADozer.xml.
+# Class `dozer`; class figures start as the dozer_d71's (marked FROM). Lines marked TODO want the
+# maker's published figure. Everything else is read off the mod.
+class = "dozer"
+model = "dozer_d375a"
+source = "fs22_komatsu_d375a_fsm/375ADozer.xml"
+art = "dozer_d375a"
+body_color = [0.95, 0.72, 0.05, 1.0]
+weld = true  # FROM dozer_d71
+
+[dozer]
+blade_mass = 4340.0  # FROM dozer_d71, ×3.10 for its weight
+cframe_mass = 4960.0  # FROM dozer_d71, ×3.10 for its weight
+frame_mass = 6820.0  # FROM dozer_d71, ×3.10 for its weight
+roller_mass = 465.0  # FROM dozer_d71, ×3.10 for its weight
+track_roller_mass = 217.0  # FROM dozer_d71, ×3.10 for its weight
+track_armature = 837.0  # FROM dozer_d71, ×3.10 for its weight
+# [PUB] a correction of the mod, whose blade rides its lift alone: the
+# maker publishes a tilt; its stops from [published] blade_tilt.
+tilt = "published"
+# [PUB] a correction of the mod, whose tracks and crawler wheels stand at
+# 2.69 m (its art about 8 % over the machine): the maker publishes 2.50.
+gauge = "published"
+traction = 1.0  # FROM dozer_d71
+relief = 28800000.0  # FROM dozer_d71
+retract = 0.64  # FROM dozer_d71
+bulk_modulus = 1000000000.0  # FROM dozer_d71
+line_volume = 0.001  # FROM dozer_d71
+valve_delay = 0.08  # FROM dozer_d71
+back_pressure = 1000000.0  # FROM dozer_d71
+rate = 0.26179939  # FROM dozer_d71
+frame_inner_y = 0.62  # FROM dozer_d71
+carrier_radius = 0.108  # FROM dozer_d71
+
+[dozer.pins]
+lift = [4000.0, 2000.0, 60.0]  # FROM dozer_d71
+angle = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+tilt = [2000.0, 800.0, 20.0]  # FROM dozer_d71
+
+# The blade's masts, read off the mod's U blade (body `blade`). Its back
+# plate stands at x 0.21 to z 1.21, then slopes up and forward to the
+# moldboard's lip (x 0.79, z 2.15 over |y| under 1.2; the wings fall to 1.56
+# at their tips). The back plate has no top of its own to stand on: the
+# boxes behind it at y 1.85 to 2.0 (z 1.29), where the D71's share of the
+# width falls, carry the lift rams' eyes. So all three stand on the lip, a
+# U blade's top edge (x 0.80 to 0.85), the middle on the centre line. The
+# sides stand on the flat at each wing's outer end, where the edge has
+# fallen to (x 0.75 to 1.0, y 2.15 to 2.40, z 1.56 to 1.58, measured),
+# on its middle, 0.4 m outboard and 0.7 m ahead of the rams' eyes.
+[[mast]]
+slot = "left"
+body = "blade"
+pos = [0.88, 2.30, 1.57]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "blade"
+pos = [0.88, -2.30, 1.57]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "middle"
+body = "blade"
+pos = [0.79, 0.0, 2.15]
+yaw = 90.0
+pitch = 0.0
+
+# The cab's antenna rods. The mod draws no rack or rail: its roof is at z
+# 4.66 between its rear wall (x -1.8) and a light bar across it at x -1.42
+# (z 4.89), and over the wall and behind it a raised rear section at z 4.78
+# (x -2.5 to -1.7, a beacon at y 0.2 and a box at y 0.4 to 0.6 on its front
+# band, an aerial at y 0.9). That section's top is a level field at z 4.76
+# (x -2.40 to -1.90, y -0.6 to 0.6) inside 2 cm lips. Each mount [ASM] on that
+# field, behind the beacon and box, a mast's 0.15 m foot plate whole on it.
+[[mast]]
+slot = "cab_left"
+body = "chassis_tilt"
+pos = [-2.15, 0.45, 4.76]
+yaw = 90.0
+pitch = 0.0
+
+[[mast]]
+slot = "cab_right"
+body = "chassis_tilt"
+pos = [-2.15, -0.45, 4.76]
+yaw = 90.0
+pitch = 0.0
+
+# [ASM] on the cab's front left pillar (its outer face at y 0.97, under the
+# side window), low.
+[mast_cable]
+body = "chassis_tilt"
+pos = [-0.60, 0.99, 3.40]
+
+# [ASM] before the right console (z 3.6 to 3.8), left of the right front
+# pillar (y -0.5 to -0.6 at x -0.5 to -0.3), clear of the dash (x -0.1 on);
+# turned to the seat as the D71's.
+[display]
+body = "chassis_tilt"
+pos = [-0.30, -0.30, 3.85]
+quat = [0.56242, 0.26896, -0.42858, -0.65396]
+
+# The inertial sensors as on the D71, each square
+# to its body; every place [ASM], read off the mod's meshes. The blade's
+# behind its back plate (x 0.21), on the centre line.
+[[imu]]
+name = "imu_blade"
+body = "blade"
+pos = [0.15, 0.0, 0.60]
+
+# The lift arm's: this D375A has no C-frame but two push arms outside its
+# tracks, one body (`c_frame`); on the left arm's top (y 1.85 to 2.0, z
+# 0.04), a third of the way to the blade.
+[[imu]]
+name = "imu_lift_arm"
+body = "c_frame"
+pos = [1.6, 1.925, 0.07]
+
+# The body's on the cab floor (z 2.95), right of the seat's pedestal, where
+# the floor is clear to the console (z 3.6); behind the seat there is 0.1 m
+# between the back wall's ledge and a box.
+[[imu]]
+name = "imu_cab"
+body = "chassis_tilt"
+pos = [-1.0, -0.5, 2.98]
+
+# The control box's IMU, the box on the cab's back wall (its lower part at x -1.65,
+# z 2.95 to 3.6, under the rear window), right of the seat, as the D71's.
+[[imu]]
+name = "r2"
+body = "chassis_tilt"
+pos = [-1.58, -0.35, 3.25]
+
+[dozer.ram_mass]
+lift = 558.0  # FROM dozer_d71, ×3.10 for its weight
+angle_l = 279.0  # FROM dozer_d71, ×3.10 for its weight
+angle_r = 279.0  # FROM dozer_d71, ×3.10 for its weight
+tilt = 341.0  # FROM dozer_d71, ×3.10 for its weight
+top = 155.0  # FROM dozer_d71, ×3.10 for its weight
+
+[dozer.bore]
+
+[dozer.cylinders]
+lift = 2  # FROM dozer_d71
+angle_l = 2  # FROM dozer_d71
+tilt = 1  # FROM dozer_d71
+
+# What the maker publishes, in its units. [PUB] Komatsu D375A-8 brochure
+# EN-D375A-8BR01: semi-U blade, giant ripper, 610 mm shoes. The doctor weighed
+# the mod's 18225 kg at 0.21 of its size's.
+[published]
+mass = 74090.0  # kg, with semi-U blade and giant ripper
+top_speed = 11.8  # km/h, third gear forward
+pivot_speed = 4.3  # km/h each belt counter-rotating at full steer [ASM]: not published; a full turn in place in 10 to 20 s on firm soil and on rigid ground
+power = 455.0  # kW net forward (558 in reverse)
+pump = 366.0  # l/min
+gauge = 2.5
+track_on_ground = 3.98
+length = 7.855
+height = 4.16
+# The mod draws it 5.54 m high: its undercarriage 0.45 m off the ground
+# line, its cab roof near 4.9 m and its lift rams to 5.3 m; the hull is
+# weighed under the published height all the same.
+drawn_off = { height = "the mod draws its undercarriage 0.45 m off the ground and its cab and lift rams to 5.3 m" }
+# [PUB] the brochure AESS926-02 (and EENSS20321P): the U blade, the one the
+# mod draws (5.17 m wide; these were the semi-U's 4,775 mm and 18.5 m3), its
+# dual tilt; lift and drop as for both blades.
+blade_width = 5.215
+blade_capacity = 22.0
+blade_lift = 1.69
+blade_drop = 0.734
+blade_tilt = 1.28
+# The brochure draws its drawbar pull only as a chart against speed.
+unpublished = ["rimpull"]
