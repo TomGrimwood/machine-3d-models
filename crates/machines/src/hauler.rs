@@ -62,7 +62,8 @@ pub struct Spec {
     pub door_mass: f64,
     pub rocker_mass: f64,
     pub ram_mass: f64,
-    /// N/m at an axle, both its wheels, and N s/m.
+    /// N/m at an axle, both its wheels, and N s/m: the rear axles share one
+    /// spring, twice this, and walk against each other on the rocker.
     pub axle_spring: f64,
     pub axle_damping: f64,
     /// m an axle travels either way at its hubs.
@@ -483,10 +484,29 @@ fn weigh(f: &mut Forge, spec: &Spec) -> Result<()> {
     Ok(())
 }
 
-/// Each rear axle's arm on a spring at its pivot, preloaded so at rest it
-/// bears its share of the empty machine.
+/// The rear axles as a walking pair: each pitches on its arm, one spring
+/// carries what they bear together and they walk against each other freely,
+/// one rising as the other falls, as far as the mod's rocker turns.
+///
+/// Two fixed tendons over the axles' pitch joints, each term an axle's
+/// pitch times half its arm, so a tendon reads metres at the hubs:
+/// `tandem_heave`, the pair's mean rise, sprung and damped, preloaded so at
+/// rest it bears the empty machine's tandem load; `tandem_walk`, half their
+/// difference, free within the rocker's reach times the sine of its stop.
+/// Each axle rolls on the same springs, at its struts, as far as they travel.
 fn springs(f: &mut Forge, spec: &Spec) -> Result<()> {
+    let parse = |s: Option<&str>| -> DVec3 {
+        let v: Vec<f64> = s
+            .unwrap_or("0 0 0")
+            .split_whitespace()
+            .filter_map(|x| x.parse().ok())
+            .collect();
+        DVec3::new(v[0], v[1], v[2])
+    };
     let total = spec.total_mass;
+    let mut terms = Vec::new();
+    let mut torque = 0.0;
+    let mut weight = 0.0;
     for (k, axle) in AXLES.iter().enumerate() {
         let b = f.body(axle).context("an axle")?;
         let world = f.bodies[b].world;
@@ -495,28 +515,155 @@ fn springs(f: &mut Forge, spec: &Spec) -> Result<()> {
             .iter()
             .position(|e| e.tag == "joint" && e.attr("name") == Some(&format!("{axle}_pitch")))
             .with_context(|| format!("`{axle}_pitch`"))?;
-        let parse = |s: Option<&str>| -> DVec3 {
-            let v: Vec<f64> = s.unwrap_or("0 0 0").split_whitespace().filter_map(|x| x.parse().ok()).collect();
-            DVec3::new(v[0], v[1], v[2])
-        };
         let item = &f.bodies[b].items[joint];
         let pivot = world.point(parse(item.attr("pos")));
         let axis = world.rot * parse(item.attr("axis"));
         let centre = world.pos;
         let arm = (centre - pivot).with_z(0.0).length();
-        ensure!(arm > 0.3, "{}: `{axle}` pitches about its own hubs, not on an arm", f.machine.name);
+        ensure!(
+            arm > 0.3,
+            "{}: `{axle}` pitches about its own hubs, not on an arm",
+            f.machine.name
+        );
+        // Which way the pitch lifts the hubs: + where a turn raises them.
+        let lift = axis.cross(centre - pivot).z.signum() * arm;
         let load = (spec.axle_loads[k + 1] * total - spec.axle_mass - 2.0 * spec.wheel_mass) * G;
-        let torque = (centre - pivot).cross(DVec3::Z * load).dot(axis);
-        let stiffness = spec.axle_spring * arm * arm;
-        let reference = -torque / stiffness;
-        let travel = spec.axle_travel / arm;
-        let item = &mut f.bodies[b].items[joint];
-        item.set("stiffness", format!("{stiffness:.0}"));
-        item.set("springref", format!("{reference:.5}"));
-        item.set("damping", format!("{:.0}", spec.axle_damping * arm * arm));
-        item.set("range", format!("{:.5} {:.5}", reference - travel, reference + travel));
-        f.note("hauler", axle, format!("spring {stiffness:.0} N m/rad on a {arm:.2} m arm, {:.0} kN at rest", load / 1000.0), "[hauler] axle_spring, axle_travel; the published axle load");
+        torque += (centre - pivot).cross(DVec3::Z * load).dot(axis) / lift;
+        weight += load;
+        terms.push((axle, b, joint, lift));
     }
+    // The rocker's stop and how far from its pivot its struts meet it.
+    let rocker = f
+        .body("rocker")
+        .context("the rocker between the rear axles")?;
+    let stop = f.bodies[rocker]
+        .items
+        .iter()
+        .find(|e| e.tag == "joint")
+        .and_then(|j| j.attr("range"))
+        .and_then(|r| {
+            r.split_whitespace()
+                .filter_map(|x| x.parse::<f64>().ok())
+                .map(f64::abs)
+                .reduce(f64::max)
+        })
+        .context("the rocker's stop")?;
+    let at = f.bodies[rocker].world.pos;
+    let reach = (0..f.bodies.len())
+        .filter(|&c| f.bodies[c].parent == Some(rocker))
+        .map(|c| (f.bodies[c].world.pos - at).with_z(0.0).length())
+        .fold(0.0, f64::max);
+    ensure!(
+        reach > 0.3,
+        "{}: the rocker carries no struts",
+        f.machine.name
+    );
+    let walk = reach * stop.sin();
+    // The struts stand inboard of the hubs: an axle rolls on its springs
+    // there.
+    let strut = (0..f.bodies.len())
+        .filter(|&c| f.bodies[c].parent == Some(rocker))
+        .map(|c| (f.bodies[c].world.pos - at).y.abs())
+        .fold(0.0, f64::max);
+    ensure!(
+        strut > 0.2,
+        "{}: the rocker's struts stand on its centre line",
+        f.machine.name
+    );
+    // The tendons carry the pair; the rocker and its struts follow the rear
+    // axle, stopped nowhere, so they never prop it, and a light spring holds
+    // the rocker where the mod draws it, the one way the loop could swing.
+    let mut linkage = vec![rocker];
+    let mut i = 0;
+    while i < linkage.len() {
+        let p = linkage[i];
+        linkage.extend((0..f.bodies.len()).filter(|&c| f.bodies[c].parent == Some(p)));
+        i += 1;
+    }
+    for &b in &linkage {
+        for e in f.bodies[b].items.iter_mut().filter(|e| e.tag == "joint") {
+            e.attrs.retain(|(k, _)| k != "range");
+            e.set("limited", "false");
+        }
+    }
+    if let Some(e) = f.bodies[rocker].items.iter_mut().find(|e| e.tag == "joint") {
+        e.set(
+            "stiffness",
+            format!("{:.0}", spec.rocker_mass * G * reach * 50.0),
+        );
+        e.set("springref", "0");
+    }
+
+    // Both hubs a metre up is a metre on the heave tendon: its stiffness is
+    // both axles' together.
+    let stiffness = 2.0 * spec.axle_spring;
+    // torque summed per metre at the hubs is the force the pair bears.
+    let length = -torque / stiffness;
+    let mut heave = El::new("fixed")
+        .with("name", "tandem_heave")
+        .with("stiffness", format!("{stiffness:.0}"))
+        .with("springlength", format!("{length:.5}"))
+        .with("damping", format!("{:.0}", 2.0 * spec.axle_damping))
+        .with("limited", "true")
+        .with(
+            "range",
+            format!("{:.5} {:.5}", -spec.axle_travel, spec.axle_travel),
+        );
+    let mut walker = El::new("fixed")
+        .with("name", "tandem_walk")
+        .with("limited", "true")
+        .with("range", format!("{:.5} {:.5}", -walk, walk));
+    for (i, &(axle, b, joint, lift)) in terms.iter().enumerate() {
+        let sign = if i == 0 { 1.0 } else { -1.0 };
+        heave.children.push(
+            El::new("joint")
+                .with("joint", format!("{axle}_pitch"))
+                .with("coef", format!("{:.5}", lift / 2.0)),
+        );
+        walker.children.push(
+            El::new("joint")
+                .with("joint", format!("{axle}_pitch"))
+                .with("coef", format!("{:.5}", sign * lift / 2.0)),
+        );
+        let reach = (spec.axle_travel + walk) / lift.abs();
+        let item = &mut f.bodies[b].items[joint];
+        item.attrs
+            .retain(|(k, _)| !matches!(k.as_str(), "stiffness" | "springref" | "damping"));
+        item.set("range", format!("{:.5} {:.5}", -reach, reach));
+        // Its roll on the same spring, half at each side's strut, as far as
+        // one strut travels.
+        let roll = format!("{axle}_roll");
+        let item = f.bodies[b]
+            .items
+            .iter_mut()
+            .find(|e| e.tag == "joint" && e.attr("name") == Some(roll.as_str()))
+            .with_context(|| format!("`{roll}`"))?;
+        let swing = (spec.axle_travel / strut).atan();
+        item.set(
+            "stiffness",
+            format!("{:.0}", spec.axle_spring * strut * strut),
+        );
+        item.set(
+            "damping",
+            format!("{:.0}", spec.axle_damping * strut * strut),
+        );
+        item.set("range", format!("{:.5} {:.5}", -swing, swing));
+    }
+    f.tendon.push(heave);
+    f.tendon.push(walker);
+    f.note(
+        "hauler",
+        "tandem",
+        format!(
+            "{:.0} kN/m over both axles, {:.0} kN at rest, {:.1} cm sag; walks {walk:.2} m each way (rocker {:.2} m at {:.1} deg)",
+            stiffness / 1000.0,
+            weight / 1000.0,
+            weight / stiffness * 100.0,
+            reach,
+            stop.to_degrees()
+        ),
+        "[hauler] axle_spring, axle_damping, axle_travel; the mod's rocker; the published axle loads",
+    );
     Ok(())
 }
 
