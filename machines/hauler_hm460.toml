@@ -26,9 +26,12 @@ body_mass = 6000.0
 door_mass = 600.0
 rocker_mass = 400.0
 ram_mass = 300.0
-# [ASM] each rear axle's spring at its hubs, its damping and travel.
-axle_spring = 2500000.0
-axle_damping = 100000.0
+# [ASM] each rear axle's spring rate at its hubs: the loaded axle (36 % of
+# 74.9 t [PUB], 21.7 t sprung) at 1.5 Hz, 10 cm more sag than empty (2.3 t
+# sprung, 4.6 Hz, as an empty hauler rides). Damping 0.35 of critical
+# loaded. The travel is the mod's rear suspTravel.
+axle_spring = 1900000.0
+axle_damping = 150000.0
 axle_travel = 0.12
 # [ASM] two double-acting steering rams.
 steer_torque = 300000.0
