@@ -1,5 +1,5 @@
 //! The rules every machine on tyres is built by, in one place: the wheeled
-//! excavators, the wheel loader, the grader and the truck.
+//! excavators, the wheel loader, the grader, the truck and the hauler.
 //!
 //! Each class builds its wheels where its mod has them; this pass then sets
 //! what they touch with and how they are driven, held and hung, from a few
@@ -22,7 +22,8 @@
 //!   a hub: that held a wheel on ice from spinning, which is the
 //!   differentials' job (earth-sim's `wheeled_kinematics::diff`).
 //! - **Oscillating axle** (`front_axle_oscillate`, the R924's
-//!   `rear_axle_oscillate`, the loader's `rear_axle_hinge`): free between its
+//!   `rear_axle_oscillate`, the loader's `rear_axle_hinge`, a hauler's frame
+//!   `oscillation`): free between its
 //!   stops, with no spring, damped as the EWR170E's is per newton metre of its
 //!   load's lever ([`AXLE_DAMPING_S`], [`AXLE_FRICTION`]), so all four tyres
 //!   stay down on uneven ground. Every machine on tyres has one: on a rigid
@@ -92,7 +93,7 @@ const HUB_DRAG: f64 = 0.02;
 const AXLE_DAMPING_S: f64 = 0.023;
 const AXLE_FRICTION: f64 = 0.0058;
 /// The joints an axle oscillates on.
-const OSCILLATING: [&str; 3] = ["front_axle_oscillate", "rear_axle_oscillate", "rear_axle_hinge"];
+const OSCILLATING: [&str; 4] = ["front_axle_oscillate", "rear_axle_oscillate", "rear_axle_hinge", "oscillation"];
 const DRIVE_KV: f64 = 800_000.0;
 /// What a brake holds, as a share of the drive's whole torque.
 const BRAKE_SHARE: f64 = 2.0 / 3.0;
@@ -242,7 +243,7 @@ pub fn apply(f: &mut Forge) -> Result<()> {
 fn usual(class: &str) -> Pattern {
     match class {
         "wheel_loader" => Pattern::L3,
-        "truck" => Pattern::Rib,
+        "truck" | "hauler" => Pattern::Rib,
         _ => Pattern::Chevron,
     }
 }
