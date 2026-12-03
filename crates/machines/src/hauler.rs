@@ -20,7 +20,7 @@ use crate::el::El;
 use crate::excavator::{cab_levers, exhaust, levers, masts};
 use crate::forge::{Forge, Inertial, v3};
 use crate::grader::{drawn, hinge, inertial};
-use crate::truck::{BUFFER, clip_hinge, first_part, steel, tip_ram};
+use crate::truck::{BUFFER, clip_hinge, first_part, gate_servo, steel, tip_ram};
 
 const G: f64 = 9.81;
 const FEEL: Feel = Feel {
@@ -296,36 +296,9 @@ fn tipper(f: &mut Forge, spec: &Spec, bed: &Bed, rear: usize) -> Result<f64> {
     hinge(f, door, "door", door_axis, (0.0, door_sweep), 300.0, 20.0);
     inertial(f, door, spec.door_mass, &pieces, 0.3);
     // The tailgate is worked by the body's tip through its linkage, as a
-    // hauler's is (no ram, no lever): a position servo on its hinge whose
-    // target earth-sim's plant sets each step from the body's tip, opening
-    // in step with it as the mod's animation does (fully open at the mod's
-    // full tip, `gate.full_tip`, held open past it). Left to hang, the heap
-    // under the tail held the HM460's shut at 0.34 of its 1.4 rad and most
-    // of the load in. Stiff enough that the load and the heap cannot hold
-    // it: 0.1 rad off asks its whole torque, ten times the gate's own weight
-    // at its art's reach from the hinge (the HM460's 377 kN m), damped near
-    // critical for that mass at that reach.
-    let reach = (pieces.iter().fold(DVec3::ZERO, |a, p| a.max((p.lo - door_at).abs().max((p.hi - door_at).abs())))).length();
-    let weight = spec.door_mass * 9.81 * reach;
-    let torque = (10.0 * weight).max(1e5).round();
-    let kp = (torque / 0.1).round();
-    let kv = (2.0 * (kp * spec.door_mass * reach * reach).sqrt()).round();
-    f.actuator.push(
-        El::new("position")
-            .with("name", "gate")
-            .with("joint", "door")
-            .with("kp", format!("{kp}"))
-            .with("kv", format!("{kv}"))
-            .with("ctrlrange", format!("0 {door_sweep:.5}"))
-            .with("forcerange", format!("{} {torque}", -torque)),
-    );
-    f.custom.push(El::new("numeric").with("name", "gate.full_tip").with("data", format!("{mod_sweep:.5}")));
-    f.note(
-        "gate",
-        "door",
-        format!("a position servo, {torque} N m, kp {kp}, open {door_sweep:.3} rad at a tip of {mod_sweep:.3}"),
-        "the mod's tip animation turns the tailgate with the body; earth-sim sets its target from the tip",
-    );
+    // hauler's is (no ram, no lever). Left to hang, the heap under the tail
+    // held the HM460's shut at 0.34 of its 1.4 rad and most of the load in.
+    gate_servo(f, &pieces, door_at, spec.door_mass, door_sweep, mod_sweep);
 
     // The load space: the fill volume's box, as a site at its middle.
     let (lo, hi) = f

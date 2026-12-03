@@ -53,6 +53,10 @@ pub struct Spec {
     pub board: f64,
     pub tip_time: f64,
     pub tip_force: f64,
+    /// Degrees the tailgate opens off the body at full tip, where it differs
+    /// from the mod's door animation.
+    #[serde(default)]
+    pub gate_angle: Option<f64>,
     pub steer_rate: f64,
     /// The drawn nodes the cab's collision box is laid out from.
     pub cab: String,
@@ -263,7 +267,7 @@ pub fn build(f: &mut Forge) -> Result<()> {
     };
     front_axle(f, &rig, spec, chassis, front_load, top)?;
     rear_bogie(f, &rig, spec, chassis, rear_load)?;
-    let (tip_sweep, door_sweep) = tipper(f, &rig, spec, chassis)?;
+    let tip_sweep = tipper(f, &rig, spec, chassis)?;
 
     // The frame's, the engine's and the cab's mass sit low: the drawn box
     // would put it 2.3 m up, on a truck that would roll in a turn.
@@ -299,17 +303,6 @@ pub fn build(f: &mut Forge) -> Result<()> {
         [0.0, COLUMN_RATIO, 0.0, 0.0, 0.0],
     ));
 
-    // The tailgate hangs free, but no further open than the mod's linkage
-    // lets it at the body's tip: shut while the body is down.
-    let mut linkage = El::new("fixed")
-        .with("name", "door_linkage")
-        .with("limited", "true")
-        .with("range", "-10 0")
-        .with("solreflimit", "0.01 1");
-    linkage.children.push(El::new("joint").with("joint", "door").with("coef", "1"));
-    let coef = (-door_sweep / tip_sweep * 1e5).round() / 1e5;
-    linkage.children.push(El::new("joint").with("joint", "body_tip").with("coef", coef.to_string()));
-    f.tendon.push(linkage);
     let mut drive = El::new("fixed").with("name", "drive_forward");
     for side in ["left", "right"] {
         for part in ["roller1", "sprocket"] {
@@ -470,8 +463,8 @@ fn rear_bogie(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize, load: f64) 
     Ok(())
 }
 
-/// The body and its tailgate. Returns their sweeps.
-fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<(f64, f64)> {
+/// The body and its tailgate. Returns the body's sweep.
+fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<f64> {
     let v = &f.loaded.vehicle;
     let (tip_clip, door_clip) = (
         v.tip_animation.clone().context("a tip side")?,
@@ -484,10 +477,13 @@ fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<(f64,
 
     let door_at = f.pos(rig.door);
     let (door, pieces) = drawn(f, "door", Some(body), door_at, rig.door);
-    let (axis, door_sweep) = clip_hinge(f, &door_clip, rig.door)?;
-    // Lightly damped: the load leaning on it swings it open.
+    let (axis, mod_door) = clip_hinge(f, &door_clip, rig.door)?;
+    let door_sweep = spec.gate_angle.map_or(mod_door, f64::to_radians);
     hinge(f, door, "door", axis, (0.0, door_sweep), 300.0, 20.0);
     inertial(f, door, mass(spec, "door")?, &pieces, 0.3);
+    // The mod's door animation opens the tailgate with the body's tip: a
+    // servo, as a hauler's, fully open at the full tip.
+    gate_servo(f, &pieces, door_at, mass(spec, "door")?, door_sweep, tip_sweep);
 
     // The load space: the fill volume's box, as a site at its middle.
     let (lo, hi) = f
@@ -540,7 +536,7 @@ fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<(f64,
     // The load's mass, written by the soil as the body fills.
     let load = f.add_body("bed_load", Some(body), square(pivot + mid));
     f.bodies[load].inertial = Some(Inertial { pos: DVec3::ZERO, mass: 0.0, diagonal: DVec3::ZERO });
-    Ok((tip_sweep, door_sweep))
+    Ok(tip_sweep)
 }
 
 /// How far in from the fill volume the tub's floor and boards stand, as a
@@ -569,6 +565,38 @@ fn hulls(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<()> {
         f.bodies[chassis].items.push(steel(name, (lo + hi) / 2.0, (hi - lo) / 2.0, friction, conaffinity));
     }
     Ok(())
+}
+
+/// A tailgate worked by its body's tip, as a hauler's is through its
+/// linkage and a tipper's door animation turns it: a position servo on its
+/// hinge (`gate`) whose target earth-sim's plant sets each step from the
+/// body's tip, opening in step with it to `open` rad at `full_tip`
+/// (`gate.full_tip`) and held open past it. Stiff enough that the load and
+/// the heap cannot hold it: 0.1 rad off asks its whole torque, ten times the
+/// gate's own weight at its art's reach from the hinge (the HM460's 377 kN
+/// m), damped near critical for that mass at that reach.
+pub(crate) fn gate_servo(f: &mut Forge, pieces: &[Placed], door_at: DVec3, door_mass: f64, open: f64, full_tip: f64) {
+    let reach = (pieces.iter().fold(DVec3::ZERO, |a, p| a.max((p.lo - door_at).abs().max((p.hi - door_at).abs())))).length();
+    let weight = door_mass * G * reach;
+    let torque = (10.0 * weight).max(1e5).round();
+    let kp = (torque / 0.1).round();
+    let kv = (2.0 * (kp * door_mass * reach * reach).sqrt()).round();
+    f.actuator.push(
+        El::new("position")
+            .with("name", "gate")
+            .with("joint", "door")
+            .with("kp", format!("{kp}"))
+            .with("kv", format!("{kv}"))
+            .with("ctrlrange", format!("0 {open:.5}"))
+            .with("forcerange", format!("{} {torque}", -torque)),
+    );
+    f.custom.push(El::new("numeric").with("name", "gate.full_tip").with("data", format!("{full_tip:.5}")));
+    f.note(
+        "gate",
+        "door",
+        format!("a position servo, {torque} N m, kp {kp}, open {open:.3} rad at a tip of {full_tip:.3}"),
+        "the mod's animation turns the tailgate with the body; earth-sim sets its target from the tip",
+    );
 }
 
 /// A tipping ram `name`, a passive follower: a barrel on a ball on `base`,
