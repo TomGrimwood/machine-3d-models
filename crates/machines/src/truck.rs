@@ -84,7 +84,7 @@ struct Rig {
 
 /// The hinge an `<animation>` turns `node` on: its world axis, signed so +
 /// plays it forward, and the angle it sweeps.
-fn clip_hinge(f: &Forge, name: &str, node: NodeId) -> Result<(DVec3, f64)> {
+pub(crate) fn clip_hinge(f: &Forge, name: &str, node: NodeId) -> Result<(DVec3, f64)> {
     let v = &f.loaded.vehicle;
     let clip = v.animations.get(name).with_context(|| format!("animation `{name}`"))?;
     for part in &clip.parts {
@@ -103,7 +103,7 @@ fn clip_hinge(f: &Forge, name: &str, node: NodeId) -> Result<(DVec3, f64)> {
     bail!("`{name}` does not turn its first part about one axis")
 }
 
-fn first_part(f: &Forge, name: &str) -> Result<NodeId> {
+pub(crate) fn first_part(f: &Forge, name: &str) -> Result<NodeId> {
     let clip = f.loaded.vehicle.animations.get(name).with_context(|| format!("animation `{name}`"))?;
     f.node(&clip.parts.first().context("an animation with parts")?.node)
 }
@@ -212,7 +212,7 @@ fn mass(spec: &Spec, part: &str) -> Result<f64> {
 }
 
 /// A box that only other machines meet (`conaffinity` 1), or the ground too (3).
-fn steel(name: &str, pos: DVec3, half: DVec3, friction: &str, conaffinity: &str) -> El {
+pub(crate) fn steel(name: &str, pos: DVec3, half: DVec3, friction: &str, conaffinity: &str) -> El {
     El::new("geom")
         .with("name", name)
         .with("type", "box")
@@ -271,7 +271,7 @@ pub fn build(f: &mut Forge) -> Result<()> {
     let (lo, hi) = (DVec3::new(cx - 3.0, -0.9, cz - 0.7), DVec3::new(cx + 3.0, 0.9, cz + 0.7));
     f.bodies[chassis].inertial = Some(Inertial::solid_box(spec.total_mass - moving, lo, hi));
     hulls(f, &rig, spec, chassis)?;
-    tip_ram(f, &rig, spec, chassis)?;
+    tip_ram(f, "tip", rig.barrel, &rig.stages, rig.eye, spec.ram_mass, chassis, "body")?;
 
     let tie = |name: String, a: String, b: Option<&str>, c: [f64; 5]| {
         let mut eq = joint_eq(&name, &a, b, c, true);
@@ -388,7 +388,7 @@ fn sprung_loads(f: &Forge, rig: &Rig, spec: &Spec, moving: f64) -> Result<(f64, 
 }
 
 /// A sprung slide, preloaded so at its zero it bears `load` kg.
-fn spring(name: &str, stiffness: f64, damping: f64, travel: f64, armature: f64, load: f64) -> El {
+pub(crate) fn spring(name: &str, stiffness: f64, damping: f64, travel: f64, armature: f64, load: f64) -> El {
     let reference = (-load * G / stiffness * 1e5).round() / 1e5;
     limited(El::new("joint").with("name", name).with("type", "slide").with("axis", "0 0 1"), -travel, travel)
         .with("stiffness", stiffness.to_string())
@@ -545,7 +545,7 @@ fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<(f64,
 /// share of the space that way: the volume is a square box and the steel
 /// drawn round it is not (its bottom corners are cut off), so soil lying
 /// against a board at the volume's own face showed through the steel.
-const BUFFER: f64 = 0.02;
+pub(crate) const BUFFER: f64 = 0.02;
 
 /// The frame and the cab as boxes that meet other machines only, and the
 /// belly between the axles, which is what stands on the soil.
@@ -569,43 +569,54 @@ fn hulls(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<()> {
     Ok(())
 }
 
-/// The telescopic ram, a passive follower: a barrel on a ball, each stage on
-/// its own slide sharing the stroke, the last pinned to the body.
-fn tip_ram(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<()> {
-    let origin = f.pos(rig.barrel);
-    let eye = f.pos(rig.eye);
+/// A tipping ram `name`, a passive follower: a barrel on a ball on `base`,
+/// each of its `stages` on its own slide sharing the stroke, the last pinned
+/// to `body` at the node `eye`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn tip_ram(
+    f: &mut Forge,
+    name: &str,
+    barrel_node: NodeId,
+    stages: &[NodeId],
+    eye_node: NodeId,
+    ram_mass: f64,
+    base: usize,
+    body: &str,
+) -> Result<()> {
+    let origin = f.pos(barrel_node);
+    let eye = f.pos(eye_node);
     let aim = eye - origin;
     let length = aim.length();
     // The stages slide along the cylinder's own axis (the barrel's axis
     // nearest the eye), not the line to the eye, which sits off it.
-    let rot = f.frame(rig.barrel).rot;
+    let rot = f.frame(barrel_node).rot;
     let axis = [rot * DVec3::X, rot * DVec3::Y, rot * DVec3::Z]
         .into_iter()
         .max_by(|a, b| a.dot(aim).abs().total_cmp(&b.dot(aim).abs()))
         .context("an axis")?;
     let axis = if axis.dot(aim) < 0.0 { -axis } else { axis };
     let world = Frame { rot: along(axis, DVec3::Y), pos: origin };
-    let barrel = f.add_body("ram.tip.barrel", Some(chassis), world);
+    let barrel = f.add_body(&format!("ram.{name}.barrel"), Some(base), world);
     f.bodies[barrel].inertial =
-        Some(Inertial { pos: DVec3::X * 0.3 * length, mass: 0.6 * spec.ram_mass, diagonal: DVec3::new(0.2, 1.0, 1.0) });
-    f.bodies[barrel]
-        .items
-        .push(El::new("joint").with("name", "ram.tip.pivot").with("type", "ball").with("damping", "500").with("armature", "5"));
-    let pieces: Vec<Placed> = sweep(f, rig.barrel, world);
+        Some(Inertial { pos: DVec3::X * 0.3 * length, mass: 0.6 * ram_mass, diagonal: DVec3::new(0.2, 1.0, 1.0) });
+    f.bodies[barrel].items.push(
+        El::new("joint").with("name", format!("ram.{name}.pivot")).with("type", "ball").with("damping", "500").with("armature", "5"),
+    );
+    let pieces: Vec<Placed> = sweep(f, barrel_node, world);
     f.dress_as(barrel, &pieces, "exc_ram_barrel");
-    let n = rig.stages.len() as f64;
+    let n = stages.len() as f64;
     let mut parent = barrel;
-    for (k, &node) in rig.stages.iter().enumerate() {
+    for (k, &node) in stages.iter().enumerate() {
         let index = k + 1;
-        let stage = f.add_body(&format!("ram_tip_stage{index}"), Some(parent), world);
+        let stage = f.add_body(&format!("ram_{name}_stage{index}"), Some(parent), world);
         f.bodies[stage].inertial = Some(Inertial {
             pos: DVec3::X * 0.5 * length,
-            mass: 0.4 * spec.ram_mass / n,
+            mass: 0.4 * ram_mass / n,
             diagonal: DVec3::new(0.02, 0.1, 0.1),
         });
         f.bodies[stage].items.push(
             El::new("joint")
-                .with("name", format!("ram_tip_slide{index}"))
+                .with("name", format!("ram_{name}_slide{index}"))
                 .with("type", "slide")
                 .with("axis", "1 0 0")
                 .with("damping", (500.0 / n).to_string())
@@ -615,9 +626,9 @@ fn tip_ram(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<()> 
         f.dress_as(stage, &pieces, "exc_ram_rod");
         if index > 1 {
             let mut eq = joint_eq(
-                &format!("ram_tip_stage{index}_shares"),
-                &format!("ram_tip_slide{index}"),
-                Some("ram_tip_slide1"),
+                &format!("ram_{name}_stage{index}_shares"),
+                &format!("ram_{name}_slide{index}"),
+                Some(&format!("ram_{name}_slide1")),
                 [0.0, 1.0, 0.0, 0.0, 0.0],
                 true,
             );
@@ -628,9 +639,9 @@ fn tip_ram(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<()> 
     }
     f.equality.push(
         El::new("connect")
-            .with("name", "ram.tip.eye")
-            .with("body1", format!("ram_tip_stage{}", rig.stages.len()))
-            .with("body2", "body")
+            .with("name", format!("ram.{name}.eye"))
+            .with("body1", format!("ram_{name}_stage{}", stages.len()))
+            .with("body2", body)
             .with("anchor", v3(world.local_point(eye)))
             .with("solref", "0.004 1")
             .with("solimp", "0.9 0.95 0.001"),
