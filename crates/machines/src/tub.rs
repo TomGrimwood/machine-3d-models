@@ -3,10 +3,11 @@
 //! sites on that body for earth-sim's soil (its `machine-interface.md`):
 //! `soil.bed.floor.<n>` along the floor from the tail to the head, a plate
 //! wherever its profile bends (an articulated hauler's floor rises to its
-//! tail), `soil.bed.left` and `soil.bed.right` leaning with the walls' taper,
-//! and `soil.bed.head`. Each plate's z axis points into the load and its +z
-//! face is the inside's surface; the tail is left open (a tailgate is its own
-//! board, `door_slab`).
+//! tail), `soil.bed.left.<n>` and `soil.bed.right.<n>` over each stretch of
+//! floor leaning with the walls' taper, and `soil.bed.head` from the floor's
+//! end up. Each plate's z axis points into the load and its +z face is the
+//! inside's surface; each stays where the body's inside is drawn. The tail
+//! is left open (a tailgate is its own board, `door_slab`).
 //!
 //! The inside is read by casting rays from inside the mod's fill volume
 //! (the `bed` site's box) at the body's triangles: down for the floor's
@@ -37,9 +38,9 @@ const REACH: f64 = 0.5;
 const OVERLAP: f64 = 0.05;
 
 /// One plate, in the body's frame.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Plate {
-    pub name: &'static str,
+    pub name: String,
     pub center: DVec3,
     pub half: DVec3,
     /// Its axes; the third points into the load.
@@ -97,7 +98,7 @@ fn line(pts: &[[f64; 2]]) -> Option<(f64, f64)> {
 
 /// A plate whose inside face runs from `p0` to `p1` (its length) and
 /// `across` either side of them, facing `into`.
-fn plate(name: &'static str, p0: DVec3, p1: DVec3, across: f64, into: DVec3) -> Plate {
+fn plate(name: String, p0: DVec3, p1: DVec3, across: f64, into: DVec3) -> Plate {
     let a = (p1 - p0).normalize();
     // Its third axis into the load, square to its length.
     let n = (into - a * into.dot(a)).normalize();
@@ -187,25 +188,31 @@ pub fn fitted(tris: &[[DVec3; 3]], lo: DVec3, hi: DVec3) -> Option<Vec<Plate>> {
     kept[0][0] = tail;
     let last = kept.len() - 1;
     kept[last][0] = y_at(head, kept[last][1]);
-    const FLOOR: [&str; FLOOR_POINTS - 1] = ["floor.0", "floor.1", "floor.2", "floor.3"];
+    // Where the head meets the floor and the top, and how wide it is
+    // halfway: the head stops at the floor, and the walls at the head.
+    let foot = kept[last][1];
+    let head_mid = y_at(head, f64::midpoint(foot, top));
+    let n = kept.len() - 1;
     for (k, w) in kept.windows(2).enumerate() {
         let (p0, p1) = (DVec3::new(w[0][0], 0.0, w[0][1]), DVec3::new(w[1][0], 0.0, w[1][1]));
         let z = f64::midpoint(w[0][1], w[1][1]);
         let (l, r) = (y_at(left, z), y_at(right, z));
         let (p0, p1) = (DVec3::new(p0.x, f64::midpoint(l, r), p0.z), DVec3::new(p1.x, f64::midpoint(l, r), p1.z));
-        plates.push(plate(FLOOR[k], p0, p1, (l - r) / 2.0, DVec3::Z));
+        plates.push(plate(format!("floor.{k}"), p0, p1, (l - r) / 2.0, DVec3::Z));
+        // The walls over this stretch, from its lower end to the top: none
+        // reaches under the floor further than the stretch's own rise.
+        let low = w[0][1].min(w[1][1]);
+        let (x0, x1) = (w[0][0], if k + 1 == n { head_mid } else { w[1][0] });
+        for (side, wall, into) in [("left", left, DVec3::NEG_Y), ("right", right, DVec3::Y)] {
+            let x = f64::midpoint(x0, x1);
+            let (p0, p1) = (DVec3::new(x, y_at(wall, low), low), DVec3::new(x, y_at(wall, top), top));
+            plates.push(plate(format!("{side}.{k}"), p0, p1, (x1 - x0) / 2.0, into));
+        }
     }
-    let low = kept.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
-    // The walls, from the lowest floor to the top, along the whole length.
-    for (name, w, into) in [("left", left, DVec3::NEG_Y), ("right", right, DVec3::Y)] {
-        let x = f64::midpoint(tail, kept[last][0]);
-        let (p0, p1) = (DVec3::new(x, y_at(w, low), low), DVec3::new(x, y_at(w, top), top));
-        plates.push(plate(name, p0, p1, (kept[last][0] - tail) / 2.0, into));
-    }
+    let half_mid = |z: f64| (y_at(left, z) - y_at(right, z)) / 2.0;
     let y = f64::midpoint(y_at(left, top), y_at(right, top));
-    let wide = (y_at(left, top) - y_at(right, top)) / 2.0;
-    let (p0, p1) = (DVec3::new(y_at(head, low), y, low), DVec3::new(y_at(head, top), y, top));
-    plates.push(plate("head", p0, p1, wide, DVec3::NEG_X));
+    let (p0, p1) = (DVec3::new(y_at(head, foot), y, foot), DVec3::new(y_at(head, top), y, top));
+    plates.push(plate("head".to_owned(), p0, p1, half_mid(f64::midpoint(foot, top)), DVec3::NEG_X));
     Some(plates)
 }
 
@@ -284,9 +291,9 @@ mod tests {
         tris.extend(quad(v(-2.0, -1.0, 0.0), v(2.0, -1.0, 0.0), v(2.0, -1.2, 1.0), v(-2.0, -1.2, 1.0)));
         tris.extend(quad(v(2.0, -1.5, 0.0), v(2.0, 1.5, 0.0), v(2.0, 1.5, 1.0), v(2.0, -1.5, 1.0)));
         let plates = fitted(&tris, v(-2.0, -1.2, 0.0), v(2.0, 1.2, 1.0)).expect("a tub");
-        let get = |n: &str| plates.iter().find(|p| p.name == n).copied().expect(n);
+        let get = |n: &str| plates.iter().find(|p| p.name == n).cloned().expect(n);
         // The walls lean out with the taper: their inside 1.0 at the floor.
-        let l = get("left");
+        let l = get("left.0");
         assert!(l.axes[2].y < -0.95 && l.axes[2].z > 0.1, "{l:?}");
         // The head's inside face at x = 2.
         let h = get("head");
