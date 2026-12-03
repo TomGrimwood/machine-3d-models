@@ -343,11 +343,19 @@ fn tipper(f: &mut Forge, spec: &Spec, bed: &Bed, rear: usize) -> Result<f64> {
     for (name, pos, size) in boards {
         f.bodies[body].items.push(steel(name, pos, size, friction, "1"));
     }
-    // The tailgate's steel is its own art's box: it hangs behind the load
-    // space, not on its face.
+    // The tailgate's steel is a board across the load space's back end, as
+    // high as the gate is drawn, as a truck's is: the art's own box is no
+    // board. The HM460's gate swings on arms from the middle of the body,
+    // and its box filled the back half of the space (the soil measured 3 of
+    // its 27 m3). Under the gate the floor rises to the tail.
     let (gate_lo, gate_hi) = pieces.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(a, c), p| (a.min(p.lo), c.max(p.hi)));
     ensure!(gate_lo.x <= gate_hi.x, "{}: the tailgate draws nothing", f.machine.name);
-    f.bodies[door].items.push(steel("door_slab", (gate_lo + gate_hi) / 2.0, (gate_hi - gate_lo) / 2.0, friction, "1"));
+    let local = door_at - pivot;
+    let floor = (mid.z - half.z - local.z).max(gate_lo.z);
+    let top = gate_hi.z.max(mid.z + half.z - local.z);
+    let slab = DVec3::new(mid.x - half.x - b + i.x - local.x, 0.0, f64::midpoint(floor, top));
+    let slab_size = DVec3::new(b, half.y + 2.0 * b, (top - floor) / 2.0);
+    f.bodies[door].items.push(steel("door_slab", slab, slab_size, friction, "1"));
     // The load's mass, written by the soil as the body fills.
     let load = f.add_body("bed_load", Some(body), crate::grader::square(pivot + mid));
     f.bodies[load].inertial = Some(Inertial { pos: DVec3::ZERO, mass: 0.0, diagonal: DVec3::ZERO });
