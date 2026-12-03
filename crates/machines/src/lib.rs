@@ -40,6 +40,7 @@ pub mod tips;
 pub mod tool;
 pub mod tread;
 pub mod truck;
+pub mod tub;
 pub mod tyres;
 pub mod wheel_loader;
 

@@ -510,6 +510,8 @@ fn tipper(f: &mut Forge, rig: &Rig, spec: &Spec, chassis: usize) -> Result<(f64,
             .with("group", "4")
             .with("rgba", "0.6 0.4 0.2 0.3"),
     );
+    // The tub's inside as the soil meets it, fitted to its art.
+    crate::tub::place(f, body, mid - half, mid + half);
     // The tub's steel is its floor and boards, round the load space.
     let b = spec.board;
     let tub_lo = DVec3::new(mid.x - half.x, -half.y, mid.z - half.z - b);
