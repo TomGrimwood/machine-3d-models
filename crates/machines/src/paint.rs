@@ -51,6 +51,8 @@ pub struct Paint {
     skins: BTreeMap<String, String>,
     colors: BTreeMap<String, [f64; 4]>,
     body: Vec<String>,
+    dark: Vec<String>,
+    dark_nodes: Vec<String>,
     mid_grey_is_body: bool,
     keep_yellow: bool,
     fs: HashMap<u32, FsMaterial>,
@@ -137,6 +139,8 @@ impl Paint {
             skins: m.paint.skins.clone(),
             colors: m.paint.colors.clone(),
             body: m.paint.body.clone(),
+            dark: m.paint.dark.clone(),
+            dark_nodes: m.paint.dark_nodes.clone(),
             mid_grey_is_body: m.mid_grey_is_body.unwrap_or(false),
             keep_yellow: m.keep_yellow,
             fs: scene.materials.clone(),
@@ -165,6 +169,11 @@ impl Paint {
     /// The spec names it as the body's paint.
     fn is_body(&self, m: &FsMaterial) -> bool {
         named(&self.body, m)
+    }
+
+    /// The spec names it as the undercarriage's, drawn dark.
+    fn is_dark(&self, m: &FsMaterial) -> bool {
+        named(&self.dark, m)
     }
 
     fn color_override(&self, m: &FsMaterial) -> Option<[f64; 4]> {
@@ -204,7 +213,7 @@ impl Paint {
     fn declare_fs(&mut self) {
         let materials: Vec<FsMaterial> = self.fs.values().cloned().collect();
         for m in materials {
-            if self.is_body(&m) {
+            if self.is_body(&m) || self.is_dark(&m) {
                 continue;
             }
             if let Some(color) = self.color_override(&m) {
@@ -234,8 +243,17 @@ impl Paint {
         }
     }
 
-    /// The palette entry for one i3d material slot.
+    /// The palette entry for one i3d material slot of the shape `node`.
     pub fn material(&mut self, id: Option<u32>, color_slot: Option<u8>, fallback: &str, node: &str) -> String {
+        let chosen = self.choose(id, color_slot, fallback, node);
+        let dark = |d: &String| d.strip_suffix('*').map_or(d == node, |start| node.starts_with(start));
+        if chosen == "exc_brand" && self.dark_nodes.iter().any(dark) {
+            return "exc_tracks".to_owned();
+        }
+        chosen
+    }
+
+    fn choose(&mut self, id: Option<u32>, color_slot: Option<u8>, fallback: &str, node: &str) -> String {
         let Some(m) = id.and_then(|i| self.fs.get(&i)).cloned() else {
             return fallback.to_owned();
         };
@@ -252,6 +270,9 @@ impl Paint {
         let blob = format!("{} {node}", m.name).to_lowercase();
         if blob.contains("rubber") || blob.contains("hose") {
             return "fs_charcoal".to_owned();
+        }
+        if self.is_dark(&m) {
+            return "exc_tracks".to_owned();
         }
         if self.is_body(&m) {
             return "exc_brand".to_owned();

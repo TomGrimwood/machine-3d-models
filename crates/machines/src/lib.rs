@@ -251,6 +251,16 @@ pub struct PaintSpec {
     /// 0.337 0.018), and taken raw it is burnt orange.
     #[serde(default)]
     pub body: Vec<String>,
+    /// FS material names or `#id`s drawn in the track's dark (`exc_tracks`):
+    /// a Cat's undercarriage (track frames, rollers, idlers, sprockets), which
+    /// the mod paints in its body's colour.
+    #[serde(default)]
+    pub dark: Vec<String>,
+    /// FS shapes, by name (a trailing `*` matches any end), whose body paint
+    /// is drawn in the track's dark instead: [`Self::dark`] where the mod
+    /// paints its undercarriage with the very material its body wears.
+    #[serde(default)]
+    pub dark_nodes: Vec<String>,
     /// Texture stem → colour its transparency is baked over.
     #[serde(default)]
     pub over: BTreeMap<String, [f64; 3]>,
