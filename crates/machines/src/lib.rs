@@ -244,6 +244,13 @@ pub struct PaintSpec {
     /// FS material name or `#id` → colour.
     #[serde(default)]
     pub colors: BTreeMap<String, [f64; 4]>,
+    /// FS material names or `#id`s that are the body's paint (`exc_brand`,
+    /// `body_color`), where the mod states no colour configuration and paints
+    /// in a colour the yellow test misses: the D4's `colorScale` 0.7 0.35 0 is
+    /// the game's Cat yellow in linear light (the D7's `colorMat0` is 0.753
+    /// 0.337 0.018), and taken raw it is burnt orange.
+    #[serde(default)]
+    pub body: Vec<String>,
     /// Texture stem → colour its transparency is baked over.
     #[serde(default)]
     pub over: BTreeMap<String, [f64; 3]>,

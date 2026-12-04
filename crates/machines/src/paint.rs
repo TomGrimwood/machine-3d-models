@@ -50,6 +50,7 @@ pub struct Paint {
     textures: BTreeMap<String, String>,
     skins: BTreeMap<String, String>,
     colors: BTreeMap<String, [f64; 4]>,
+    body: Vec<String>,
     mid_grey_is_body: bool,
     keep_yellow: bool,
     fs: HashMap<u32, FsMaterial>,
@@ -62,6 +63,11 @@ pub struct Paint {
     /// Where this machine's textures are written, and their folder's name.
     out: PathBuf,
     art: String,
+}
+
+/// `m` is in a spec's list of FS material names or `#id`s.
+fn named(list: &[String], m: &FsMaterial) -> bool {
+    list.iter().any(|n| *n == m.name || *n == format!("#{}", m.id))
 }
 
 impl Paint {
@@ -130,6 +136,7 @@ impl Paint {
             textures: m.paint.textures.clone(),
             skins: m.paint.skins.clone(),
             colors: m.paint.colors.clone(),
+            body: m.paint.body.clone(),
             mid_grey_is_body: m.mid_grey_is_body.unwrap_or(false),
             keep_yellow: m.keep_yellow,
             fs: scene.materials.clone(),
@@ -153,6 +160,11 @@ impl Paint {
                 .and_then(|t| self.files.get(&t))
                 .is_some_and(|f| stem_of(f).contains("window"))
             || node.to_lowercase().contains("glass")
+    }
+
+    /// The spec names it as the body's paint.
+    fn is_body(&self, m: &FsMaterial) -> bool {
+        named(&self.body, m)
     }
 
     fn color_override(&self, m: &FsMaterial) -> Option<[f64; 4]> {
@@ -192,6 +204,9 @@ impl Paint {
     fn declare_fs(&mut self) {
         let materials: Vec<FsMaterial> = self.fs.values().cloned().collect();
         for m in materials {
+            if self.is_body(&m) {
+                continue;
+            }
             if let Some(color) = self.color_override(&m) {
                 let name = format!("fs_mc_{}", m.id);
                 self.declared.insert(name.clone(), material(&name, &rgba(color), 0.15, 0.15));
@@ -237,6 +252,9 @@ impl Paint {
         let blob = format!("{} {node}", m.name).to_lowercase();
         if blob.contains("rubber") || blob.contains("hose") {
             return "fs_charcoal".to_owned();
+        }
+        if self.is_body(&m) {
+            return "exc_brand".to_owned();
         }
         if self.color_override(&m).is_some() {
             return format!("fs_mc_{}", m.id);
