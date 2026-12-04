@@ -137,6 +137,7 @@ pub const REQUIRED: &[(&str, &[Need])] = &[
         ],
     ),
     ("truck", &[("mass", "kg", "mass.total, mass.size"), ("power", "kW", "drive.power"), ("rimpull", "kN", "sized.pull")]),
+    ("hauler", &[("mass", "kg", "mass.total, mass.size"), ("power", "kW", "drive.power"), ("rimpull", "kN", "sized.pull")]),
 ];
 
 /// The figures `class` must publish ([`REQUIRED`]).

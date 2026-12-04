@@ -1,0 +1,64 @@
+# The Komatsu HM460-6 articulated dump truck: 42 t payload, six-wheel drive.
+# [PUB] Komatsu's HM460-6 specification sheet (2026); [ASM] assumed.
+class = "hauler"
+model = "hauler_hm460"
+source = "komatsu_hm460/xml/HM460.xml"
+art = "komatsu_hm460"
+body_color = [0.98, 0.76, 0.05, 1.0]
+# The mod's camera, trigger and fill-target helpers: not the machine's.
+hidden = ["Cameras", "IC", "ExactFillRootNode"]
+
+# [PUB] the tailgate is standard: the mod's "Tailgate" option, Yes.
+[configs]
+design4 = 2
+
+[hauler]
+# [PUB] empty: 59.2 % front, 21.7 % centre, 19.1 % rear.
+axle_loads = [0.592, 0.217, 0.191]
+# [ASM] the frames' own mass, m up.
+com_height = [1.4, 1.3]
+# [ASM] a 29.5 R25 tyre on its rim; an axle with its arm and final drives;
+# the body (14 mm floor, 11 mm sides of HB450); the tailgate; the rocker
+# between the rear axles; each of the two hoist rams.
+wheel_mass = 1100.0
+axle_mass = 2200.0
+body_mass = 6000.0
+door_mass = 600.0
+rocker_mass = 400.0
+ram_mass = 300.0
+# [ASM] each rear axle's spring rate at its hubs: the loaded axle (36 % of
+# 74.9 t [PUB], 21.7 t sprung) at 1.5 Hz, 10 cm more sag than empty (2.3 t
+# sprung, 4.6 Hz, as an empty hauler rides). Damping 0.35 of critical
+# loaded. The travel is the mod's rear suspTravel.
+axle_spring = 1900000.0
+axle_damping = 150000.0
+axle_travel = 0.12
+# [ASM] two double-acting steering rams.
+steer_torque = 300000.0
+# [PUB] 45 deg each way; the mod's stops are 35 (a correction).
+articulation = 45.0
+# [PUB] the body tips 70 deg; the mod's animation 60 (a correction).
+tip_angle = 70.0
+# [PUB] hoist time 12 s.
+tip_time = 12.0
+# [ASM] what two telescopic hoist rams at 28.4 MPa [PUB] hold the body with.
+tip_force = 3000000.0
+board = 0.03
+
+# [PUB] nine forward gears, read off the travel performance chart, to its
+# 53.5 km/h; two reverse, their speeds [ASM]. It works a site in fourth.
+[transmission]
+forward = [5.5, 8.3, 12.0, 13.7, 16.0, 22.0, 26.5, 37.5, 53.5]
+reverse = [8.0, 15.0]
+start = 4
+coast = 1.0
+response = 0.8
+# [ASM] full lock to 15 km/h; faster, full stick turns it no harder.
+full_lock_speed = 15.0
+
+# What the maker publishes, in its units.
+[published]
+mass = 32900.0  # kg, empty
+top_speed = 53.5  # km/h
+power = 289.0  # kW at the tyres: three quarters of its 385 kW net
+rimpull = 412.0  # kN: 42 t at stall in F1, off the travel performance chart

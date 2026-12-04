@@ -31,6 +31,7 @@ fn template(class: &str, tracked: bool) -> &'static str {
         ("crawler_loader", _) => "loader_lr636",
         ("grader", _) => "grader_gd655",
         ("truck", _) => "truck_fh16",
+        ("hauler", _) => "hauler_hm460",
         ("excavator", true) => "volvo_ecr145",
         _ => "volvo_ewr170",
     }
@@ -87,6 +88,7 @@ fn tool_for(folder: &Path, mods: &Path, joint: &str) -> Option<(String, String)>
 fn class_of(v: &i3d_to_mjcf::vehicle::Vehicle) -> (&'static str, bool, String) {
     let parts = compose(v);
     let class = match (&parts.gear, &parts.tool) {
+        (Gear::Articulated, Tool::Tipper) => "hauler",
         (_, Tool::Tipper) => "truck",
         (Gear::Articulated, Tool::LoaderArm(_) | Tool::FrontLoader) => "wheel_loader",
         (Gear::Tracks, Tool::FrontLoader) => "crawler_loader",

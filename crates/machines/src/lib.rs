@@ -18,6 +18,7 @@ pub mod el;
 pub mod excavator;
 pub mod forge;
 pub mod grader;
+pub mod hauler;
 pub mod inspect;
 pub mod loader;
 pub mod lock;
@@ -39,6 +40,7 @@ pub mod tips;
 pub mod tool;
 pub mod tread;
 pub mod truck;
+pub mod tub;
 pub mod tyres;
 pub mod wheel_loader;
 
@@ -358,6 +360,7 @@ pub struct Machine {
     pub wheel_loader: Option<wheel_loader::Spec>,
     pub crawler_loader: Option<crawler_loader::Spec>,
     pub truck: Option<truck::Spec>,
+    pub hauler: Option<hauler::Spec>,
     pub blade: Option<blade::Spec>,
     /// Tools (by id or pack) of another machine's own that it takes too:
     /// the doctor fails another machine's tool offered at its mounts unless
@@ -482,6 +485,10 @@ impl Machine {
         if self.truck.is_some() {
             let mass = p.mass(self)?;
             self.truck.as_mut().context("checked")?.total_mass = mass;
+        }
+        if self.hauler.is_some() {
+            let mass = p.mass(self)?;
+            self.hauler.as_mut().context("checked")?.total_mass = mass;
         }
         if let Some(t) = &mut self.track {
             t.top_speed = tracked_speed.map(|v| v * 3.6);
@@ -632,12 +639,13 @@ impl Machine {
             "wheel_loader" => wheel_loader::build(&mut forge)?,
             "crawler_loader" => crawler_loader::build(&mut forge)?,
             "truck" => truck::build(&mut forge)?,
+            "hauler" => hauler::build(&mut forge)?,
             "grader_blade" => blade::build(&mut forge)?,
             other => bail!("{}: no rules for class `{other}`", self.name),
         }
         let tyred = match self.class.as_str() {
             "excavator" => self.track.is_none(),
-            "grader" | "wheel_loader" | "truck" => true,
+            "grader" | "wheel_loader" | "truck" | "hauler" => true,
             _ => false,
         };
         if tyred {
