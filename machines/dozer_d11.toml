@@ -6,9 +6,17 @@ model = "dozer_d11"
 source = "fs25_cat_next_gen_dozers_pack/ACM_Cat_D11_NextGen/CatD11.xml"
 bundle = "fs25_cat_next_gen_dozers_pack/ACM_Cat_D11_NextGen/CatD11NG.xml"
 art = "dozer_d11"
-body_color = [0.95, 0.72, 0.05, 1.0]
-belt_painted = true
+# Cat Yellow, #FFCD11.
+body_color = [1.0, 0.804, 0.067, 1.0]
+# Black track: the mod paints its links with its body's colour.
+belt_painted = false
 weld = true  # FROM dozer_d71
+
+[paint]
+# A Cat's undercarriage is black: the shapes under the mod's
+# `Left`/`RightTrackFrame` (frames, rollers 1-9, idlers, sprockets) and its
+# final drives, which wear its body's `Painted`.
+dark_nodes = ["TrackFrame*", "LDrive", "LFront", "LRear", "Lroll*", "LFinalDrive", "RDrive", "RFront", "RRear", "RFinalDrive", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 [dozer]
 # [PUB] the maker's 710 mm shoe, where the mod's crawler wheels are 620 mm.

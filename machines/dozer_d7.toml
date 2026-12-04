@@ -5,8 +5,10 @@ class = "dozer"
 model = "dozer_d7"
 source = "fs25_cat_next_gen_dozers_pack/FS25_CAT_D7NG_FS25/Catd7.xml"
 art = "dozer_d7"
-body_color = [0.95, 0.72, 0.05, 1.0]
-belt_painted = true
+# Cat Yellow, #FFCD11.
+body_color = [1.0, 0.804, 0.067, 1.0]
+# Black track: the mod paints its links with its body's colour.
+belt_painted = false
 weld = true  # FROM dozer_d71
 
 [dozer]
