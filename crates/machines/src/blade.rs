@@ -267,7 +267,14 @@ fn edge_sites(f: &mut Forge, blade: usize, node: NodeId) {
         pts.iter().filter(|p| (p.z - z0 - dz).abs() < 0.015).map(|p| p.x).fold(f64::NEG_INFINITY, f64::max)
     };
     let (x, up) = (front(0.0), front(0.2));
-    let lean = (x - up).atan2(0.2);
+    mark_edge(f, blade, DVec3::new(x, half, z0), (x - up).atan2(0.2));
+}
+
+/// The soil's blade contract on body `blade`, x its working way: its edge at
+/// `corner`'s x and z, `corner`'s y its half width; `lean` how far its face
+/// leans back over the edge, rad. `edge_c` has its +Z up the face.
+pub(crate) fn mark_edge(f: &mut Forge, blade: usize, corner: DVec3, lean: f64) {
+    let DVec3 { x, y: half, z: z0 } = corner;
     let mark = |name: &str, p: DVec3| site(name, p, 2, 0.05).with("rgba", "0 0.8 0 0.4");
     let back = DVec3::new(x - 0.3 * lean.sin(), 0.0, z0 + 0.3 * lean.cos());
     let items = &mut f.bodies[blade].items;
@@ -339,6 +346,7 @@ pub fn row(id: &str, pack: &str, label: &str, file: &str) -> ToolRow {
         outputs: Vec::new(),
         joints: ["blade_angle", "blade_lift", "blade_shift", "blade_tilt"].map(str::to_owned).to_vec(),
         bucket: None,
+        blade: true,
         own: false,
     }
 }

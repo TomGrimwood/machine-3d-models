@@ -7,6 +7,9 @@
 //! A function with end stops carrying the output is `tilt`, an endless one
 //! `rotator`, any other `grab`. A subsoiler's fold animation (a ripper's
 //! frame and shanks) is `ripper_lift`, its shanks `ripper.shank_<n>` boxes.
+//! A tool with a `<leveler>` and no `<shovel>` is a blade: the body that
+//! turns its moldboard is `blade`, with every other blade's edge sites and
+//! soil plates.
 //! Everything but `machines/tools.toml`'s few corrections is read from the
 //! tool's own files.
 
@@ -26,6 +29,7 @@ use crate::el::El;
 use crate::excavator::{Hinge, hinge_joint, limited, site, type_slug};
 use crate::forge::{Built, Forge, Inertial, Placed, along, mass_box, quat, v3};
 use crate::measure::{self, Measured, Sites};
+use crate::plates;
 use crate::tips::{self, Tip};
 
 /// Names a simulator resolves: a component keeps them plain.
@@ -62,7 +66,7 @@ pub const CONTRACT: [&str; 25] = [
 /// plates (`soil.plate.<n>`).
 #[must_use]
 pub fn plain(name: &str) -> bool {
-    CONTRACT.contains(&name) || name.starts_with("mount.") || name.starts_with("ripper.") || name.starts_with(crate::plates::SITE)
+    CONTRACT.contains(&name) || name.starts_with("mount.") || name.starts_with("ripper.") || name.starts_with(plates::SITE)
 }
 
 /// Nodes no tool draws.
@@ -83,6 +87,8 @@ const HIDDEN: u32 = 5;
 const MOUNT_MERGE: f64 = 0.02;
 /// A follower part pivoting within this of a body's joint rides that body.
 const FOLLOWER_PIVOT: f64 = 0.05;
+/// Points this near a blade's lowest are its cutting edge's, m.
+const EDGE_BAND: f64 = 0.015;
 /// Fallback J/Z for a chain ending at a bare output.
 const FALLBACK_HEEL: f64 = 0.3;
 const FALLBACK_HALF_WIDTH: f64 = 0.35;
@@ -205,6 +211,10 @@ pub struct ToolRow {
     pub joints: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub bucket: Option<BucketRow>,
+    /// It cuts soil with a moldboard: its `blade` body has the `edge_*` sites
+    /// and the `soil.plate.<n>` boxes.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blade: bool,
     /// Taken only by machines of its own pack: a tool of a machine that
     /// takes only its own (a dozer's ripper, a loader's bucket), never
     /// offered to another machine by its joint type alone.
@@ -405,7 +415,8 @@ pub fn build(
         forge.set_drawn(drawn);
     }
     let label = label_of(id, spec, &loaded.vehicle.name);
-    let (inputs, outputs, joints, bucket, sites) = rig(&mut forge, id, spec)?;
+    let leveler = if loaded.vehicle.has_shovel { None } else { leveler_node(&mods.join(&spec.source))? };
+    let (inputs, outputs, joints, bucket, sites) = rig(&mut forge, id, spec, leveler.as_deref())?;
     let loader = inputs.iter().any(|p| p.joint_type == "skidSteer");
     let dig = sites.filter(|_| spec.digs != Some(false)).and_then(|(body, sites)| {
         let name = format!("{id}_{}", forge.bodies[body].name);
@@ -431,6 +442,7 @@ pub fn build(
             outputs,
             joints,
             bucket,
+            blade: leveler.is_some(),
             own: false,
         },
         dig,
@@ -439,7 +451,15 @@ pub fn build(
 
 type Rigged = (Vec<Port>, Vec<Port>, Vec<String>, Option<BucketRow>, Option<(usize, Sites)>);
 
-fn rig(f: &mut Forge, id: &str, spec: &ToolSpec) -> Result<Rigged> {
+/// The node the mod's `<leveler>` pushes soil from, on its moldboard. A
+/// bucket levels too, and has a `<shovel>` as well.
+fn leveler_node(path: &Path) -> Result<Option<String>> {
+    let text = crate::store::text_of(path)?;
+    let doc = roxmltree::Document::parse(&text).with_context(|| format!("parse {}", path.display()))?;
+    Ok(doc.descendants().find(|n| n.has_tag_name("levelerNode")).and_then(|n| n.attribute("node")).map(str::to_owned))
+}
+
+fn rig(f: &mut Forge, id: &str, spec: &ToolSpec, leveler: Option<&str>) -> Result<Rigged> {
     let v = &f.loaded.vehicle;
     let inputs: Vec<(usize, NodeId)> =
         v.inputs.iter().enumerate().filter_map(|(i, j)| f.node(&j.node).ok().map(|n| (i, n))).collect();
@@ -479,6 +499,7 @@ fn rig(f: &mut Forge, id: &str, spec: &ToolSpec) -> Result<Rigged> {
     }
     b.claim_welds(&welds, input_root);
     b.followers();
+    let blade = leveler.map(|node| b.blade_link(node)).transpose()?;
     let rams = b.rams()?;
     for ram in &rams {
         b.f.claimed.insert(ram.barrel);
@@ -487,8 +508,11 @@ fn rig(f: &mut Forge, id: &str, spec: &ToolSpec) -> Result<Rigged> {
         }
     }
     b.draw();
+    if let Some(link) = blade {
+        b.cut_soil(link)?;
+    }
     b.shanks();
-    b.distribute_mass(&welds, input_root);
+    b.distribute_mass(&welds, input_root, blade);
     b.couple(&names);
     for (index, ram) in rams.iter().enumerate() {
         b.emit_ram(ram, index);
@@ -993,6 +1017,42 @@ impl Build<'_, '_> {
         }
     }
 
+    /// The link that turns the moldboard `leveler` is on, its body `blade`.
+    fn blade_link(&mut self, leveler: &str) -> Result<usize> {
+        let link = self.owner(self.f.node(leveler)?);
+        anyhow::ensure!(link != 0, "{}: a blade on no joint of its own has no body to cut with", self.f.machine.name);
+        let body = &mut self.f.bodies[self.links[link].body];
+        // The soil reads a blade in its body's axes: x forward, z up.
+        anyhow::ensure!(
+            body.world.rot.angle_between(glam::DQuat::IDENTITY) < 0.01,
+            "{}: its blade turns on a joint whose frame is not square to it",
+            self.f.machine.name
+        );
+        "blade".clone_into(&mut body.name);
+        Ok(link)
+    }
+
+    /// The blade's edge sites and soil plates, off the face its art draws.
+    fn cut_soil(&mut self, link: usize) -> Result<()> {
+        let body = self.links[link].body;
+        let tris = plates::triangles(self.f, body);
+        let map = plates::depth_map(&tris, plates::MAP_CELL).with_context(|| format!("{}: its blade draws nothing", self.f.machine.name))?;
+        let points = || tris.iter().flatten();
+        let z0 = map.origin[1];
+        let half = points().map(|p| p.y.abs()).fold(0.0, f64::max);
+        let x = points().filter(|p| p.z < z0 + EDGE_BAND).map(|p| p.x).fold(f64::NEG_INFINITY, f64::max);
+        // How far its face leans back over its first 20 cm.
+        let row = ((0.2 / map.cell) as usize).min(map.size[1] - 1);
+        let mut face: Vec<f64> = (0..map.size[0]).filter_map(|i| map.at(i, row)).collect();
+        face.sort_by(f64::total_cmp);
+        let up = face.get(face.len() / 2).copied().unwrap_or(x);
+        let rise = map.centre(0, row)[1] - z0;
+        crate::blade::mark_edge(self.f, body, DVec3::new(x, half, z0), (x - up).atan2(rise));
+        let placed = plates::place(self.f, body);
+        anyhow::ensure!(placed > 0, "{}: its blade shows no face from the front", self.f.machine.name);
+        Ok(())
+    }
+
     fn shares_pivot(&self, node: NodeId, limited_axis: Option<usize>, joint: usize) -> bool {
         let j = &self.joints[joint];
         let offset = self.f.pos(node) - self.f.pos(j.node);
@@ -1069,8 +1129,10 @@ impl Build<'_, '_> {
     /// FS component masses onto the bodies, summing to the tool's total: a
     /// component's body carries its mass, a link inside one is carved from
     /// it by volume, a welded component adds to its carrier, one component
-    /// split by coupler joints shares evenly, the root keeps the rest.
-    fn distribute_mass(&mut self, welds: &[(NodeId, NodeId)], home: NodeId) {
+    /// split by coupler joints shares evenly, the root keeps the rest. A
+    /// root that draws nothing weighs nothing beside its `blade`: the mod
+    /// splits the weight between two components where there is one steel.
+    fn distribute_mass(&mut self, welds: &[(NodeId, NodeId)], home: NodeId, blade: Option<usize>) {
         let total: f64 = self.f.loaded.vehicle.components.iter().map(|c| c.mass).sum();
         let plain: Vec<usize> = (1..self.links.len()).filter(|&l| self.links[l].mass.is_none()).collect();
         if plain.len() < self.links.len() - 1 {
@@ -1104,8 +1166,15 @@ impl Build<'_, '_> {
             };
             self.f.bodies[body].inertial = Some(inertial);
         }
-        let rest = total - placed;
+        let mut rest = total - placed;
         let root = self.links[0].body;
+        if let Some(link) = blade.filter(|_| self.links[0].pieces.is_empty() && rest > 1.0) {
+            let body = self.links[link].body;
+            let (lo, hi) = mass_box(&self.links[link].pieces);
+            let own = self.f.bodies[body].inertial.map_or(0.0, |i| i.mass);
+            self.f.bodies[body].inertial = Some(Inertial::solid_box(own + rest, lo, hi));
+            rest = 0.0;
+        }
         self.f.bodies[root].inertial = Some(if rest <= 1.0 {
             Inertial { pos: DVec3::ZERO, mass: 1e-6, diagonal: DVec3::splat(1e-8) }
         } else if self.links[0].pieces.is_empty() {
