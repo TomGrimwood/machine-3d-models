@@ -176,6 +176,12 @@ pub fn rig(machine: &Machine, loaded: &Loaded) -> Result<(Vec<Link>, Vec<Ram>)> 
             pivot_range: machine.ram_pivot.get(role).copied(),
         });
     }
+    for link in links.iter().filter(|l| l.joint.as_deref().is_some_and(|j| j.starts_with("function.") && j != "function.swing")) {
+        let role = link.joint.as_deref().unwrap_or_default().trim_start_matches("function.");
+        if !rams.iter().any(|r| r.role == role) {
+            bail!("{}: no ram of the mod moves `{}` (function.{role}): its `<movingPart>` with a rod is missing, or its eye rides no link the arm has", machine.name, link.body);
+        }
+    }
     for l in &mut links {
         if let Some(figures) = machine.arm.get(&l.body) {
             l.mass = figures.mass;
