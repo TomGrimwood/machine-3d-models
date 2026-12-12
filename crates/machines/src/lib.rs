@@ -274,6 +274,10 @@ pub struct Machine {
     pub art: String,
     #[serde(default)]
     pub hidden: Vec<String>,
+    /// The nodes that draw its mirrors' glass, where the mod neither lists
+    /// them in its `<mirrors>` nor calls them mirrors.
+    #[serde(default)]
+    pub mirrors: Vec<String>,
     /// FS nodes welded to the chassis.
     #[serde(default)]
     pub carrier: Vec<String>,
@@ -529,6 +533,10 @@ impl Machine {
         }
         fittings.lamps = export(loaded)?.lamps;
         loaded.scene.nodes.iter_mut().zip(drawn).for_each(|(n, v)| n.visible = v);
+        for name in &self.mirrors {
+            let id = loaded.vehicle.node(&loaded.scene, name).with_context(|| format!("{}: no mirror `{name}`", self.name))?;
+            fittings.mirrors.extend(i3d_to_mjcf::fittings::glasses(loaded, id));
+        }
         let json = fittings.to_json().with_context(|| format!("{}: fittings", self.name))?;
         let dir = out.join("fittings");
         std::fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
