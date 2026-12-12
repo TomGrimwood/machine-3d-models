@@ -157,6 +157,9 @@ pub fn rig(machine: &Machine, loaded: &Loaded) -> Result<(Vec<Link>, Vec<Ram>)> 
         if base == rod {
             continue;
         }
+        // A curl ram pinned to the coupler's own node (the ZX300's
+        // `bucketLink`) is on the pin it shares with the dogbone.
+        let rod = if rod == "coupler" && v.node(scene, &far) == Some(eye) { "dogbone" } else { rod };
         let role = match rod {
             "boom_lower" => "boom",
             "boom" if two_piece => "knuckle",
