@@ -453,8 +453,12 @@ pub(crate) struct ModTrack {
 }
 
 /// The mod's own track on a side, where it bakes a path and draws a belt
-/// strip: any tracked class wears it in place of a belt laid round wheels.
+/// strip, or draws the belt pad by pad ([`crate::pads`]): any tracked class
+/// wears it in place of a belt laid round wheels.
 pub(crate) fn mod_track(f: &Forge, left: bool) -> Option<ModTrack> {
+    if f.loaded.vehicle.crawlers.is_empty() {
+        return crate::pads::track(f, left);
+    }
     let (shoe, size) = own_shoe(f)?;
     let (motion, place) = mod_motion(f, left)?;
     let points: Vec<belt::Point> = motion

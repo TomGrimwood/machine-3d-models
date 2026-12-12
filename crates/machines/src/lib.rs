@@ -25,6 +25,7 @@ pub mod lock;
 pub mod measure;
 pub mod mesh;
 pub mod motion_path;
+pub mod pads;
 pub mod paint;
 pub mod published;
 pub mod pose;
