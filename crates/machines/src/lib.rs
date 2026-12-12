@@ -518,11 +518,18 @@ impl Machine {
 
     /// `fittings/<name>.json`: the lamps, mirrors, cameras and monitors its
     /// mod states, placed in the vehicle as assembled (`i3d-to-mjcf`'s
-    /// fittings export, before any node is forced visible).
-    fn write_fittings(&self, loaded: &i3d_to_mjcf::Loaded, out: &Path) -> Result<()> {
-        let json = i3d_to_mjcf::fittings::of(loaded, StartPose::Authored)
-            .and_then(|f| f.to_json())
-            .with_context(|| format!("{}: fittings", self.name))?;
+    /// fittings export, before any node is forced visible), less the lamps
+    /// on what the spec hides.
+    fn write_fittings(&self, loaded: &mut i3d_to_mjcf::Loaded, out: &Path) -> Result<()> {
+        let export = |loaded: &_| i3d_to_mjcf::fittings::of(loaded, StartPose::Authored).with_context(|| format!("{}: fittings", self.name));
+        let mut fittings = export(loaded)?;
+        let drawn: Vec<bool> = loaded.scene.nodes.iter().map(|n| n.visible).collect();
+        for node in loaded.scene.nodes.iter_mut().filter(|n| self.hidden.contains(&n.name)) {
+            node.visible = false;
+        }
+        fittings.lamps = export(loaded)?.lamps;
+        loaded.scene.nodes.iter_mut().zip(drawn).for_each(|(n, v)| n.visible = v);
+        let json = fittings.to_json().with_context(|| format!("{}: fittings", self.name))?;
         let dir = out.join("fittings");
         std::fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
         let path = dir.join(format!("{}.json", self.name));
@@ -553,7 +560,7 @@ impl Machine {
             None => shown::assemble_loaded(&mods.join(&self.source), &options),
         }
         .with_context(|| format!("assemble {}", self.name))?;
-        self.write_fittings(&loaded, out)?;
+        self.write_fittings(&mut loaded, out)?;
         for name in &self.force_visible {
             let id = loaded
                 .vehicle
