@@ -1,0 +1,108 @@
+# hitachi_zx300: what FS does not state, or states wrongly.
+# Hitachi ZX300LC-7 brochure KS-EN461AU; its long arm from the ZX300-5A
+# brochure KS-EN319, which lists the same boom with a 3.76 m arm besides the
+# 2.42 and 3.11 m ones both sheets give alike.
+class = "excavator"
+model = "hitachi_zx300"
+source = "hitachi_zx300/zx300.xml"
+art = "hitachi_zx300"
+# The mod's aftermarket: its Leica masts and displays, the light bar, the
+# maker's nameplate. Our own hang on the mounts below.
+hidden = ["leicaGPS", "lieb_screen", "lieb_camerascreen", "lieb_cameras", "zx300TubeBarRoot", "nlmBigEnergyMount", "nameplate_netros_rear"]
+carrier = ["zx300_main_component1"]
+# [PUB] the paint in the brochure's photos, sRGB. The mod's own orange, 0.93
+# 0.215 0.006 in linear light (0.97 0.50 0.07 here), is yellower.
+body_color = [0.92, 0.40, 0.10, 1.0]
+# [ASM] the undercarriage's share of the 24 700 kg basic machine: not published.
+carrier_mass = 11000.0
+upper_mass = 19990.0
+counterweight = 5600.0  # [PUB]
+# [PUB] cylinders 135, 150 and 135 mm at 34.3 MPa against the class's.
+relief_scale = 1.1
+slew_torque = 90500.0  # [PUB] 90.5 kN m
+design_tool_mass = 960.0  # [PUB] the 1.25 m3 bucket its weight is stated with
+# The mod sinks its grousers 4 cm into the ground.
+origin_shift = [0.0, 0.0, 0.04]
+
+[configs]
+design = 1   # the maker's own paint, no wraps
+design3 = 3  # no bolt-on guards over the stick and bucket rams' rods
+design5 = 1  # its beacon
+design6 = 5  # no aftermarket lamps
+
+[track]
+left = ["wheelLeft01", "wheelLeft02", "wheelLeft03", "wheelLeft04"]
+right = ["wheelRight01", "wheelRight02", "wheelRight03", "wheelRight04"]
+# The road wheels' 0.464 m centres and the 4 cm.
+radius = 0.504
+shoe_width = 0.8  # [PUB] the widest shoe; the mod draws 0.86
+link_pitch = 0.2155
+bogie_proud = 0.002
+
+[gnss]
+gnss_left = [-2.75, 1.05, 1.9]
+gnss_right = [-2.75, -1.05, 1.9]
+
+# The counterweight's flat top, behind the engine hood.
+[[mast]]
+slot = "left"
+body = "slew"
+pos = [-2.75, 1.05, 1.26]
+yaw = 180.0
+pitch = 0.0
+
+[[mast]]
+slot = "right"
+body = "slew"
+pos = [-2.75, -1.05, 1.26]
+yaw = 0.0
+pitch = 0.0
+
+[mast_cable]
+body = "slew"
+pos = [-2.75, 0.0, 1.26]
+
+# Where the mod stands its own second monitor, 10 cm further in: this
+# display is wider, and stood through the right window.
+[display]
+body = "slew"
+pos = [1.12, 0.62, 1.30]
+quat = [0.55797, 0.26219, -0.43437, -0.6567]
+
+[arm.slew]
+# The rest of the 30 990 kg it weighs with no bucket.
+mass = 14500.0
+
+# The stops are the maker's, not the mod's, which cut 2.4 m too high: both
+# brochures' working ranges, three arms on one 6.20 m boom, solve to a boom
+# from 60 deg up to 48 deg down, an arm that opens to 33 deg short of the
+# boom's line and a bucket that tips 46 deg past the arm's.
+[arm.boom]
+range = [-0.6789, 1.2008]  # the mod: -57 to 76 deg
+mass = 3290.0  # [PUB] with the boom and arm cylinders
+
+[arm.stick]
+range = [-1.0821, 1.1345]  # the mod: -71 to 65 deg; it closes as the mod has it, not published
+mass = 1630.0  # [PUB] 1 530 kg at 3.11 m with the bucket cylinder, 100 kg more for the longer
+
+[arm.bucket]
+# The mod: -96 to 90 deg. Curled past 80 its ram moves the bucket by 1.7 mm
+# a degree and the link folds back on itself.
+range = [-1.4783, 1.3963]
+mass = 450.0  # [ASM] the OilQuick OQ80
+
+# What the maker publishes, in its units.
+[published]
+mass = 31500.0  # kg, 800 mm shoes: 31 400 with the 3.11 m arm, 100 more with the long one
+top_speed = 5.2  # km/h high range
+pivot_speed = 2.6  # km/h each belt counter-rotating at full steer [ASM]: within the 3.1 km/h low range
+# 6.20 m boom, 3.76 m arm (KS-EN319). The mod's arm is drawn 3.89 m.
+dig_depth = 7.87
+reach_ground = 11.09
+cut_height = 10.47
+dump_height = 7.54
+wall_depth = 7.05
+tail_swing = 3.25
+gauge = 2.59
+track_on_ground = 4.05
+drawn_off = { dig_depth = "the arm is drawn 13 cm longer than the 3.76 m one and the bucket is a pack's", reach_ground = "as dig_depth", cut_height = "as dig_depth" }
