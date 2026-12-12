@@ -118,6 +118,22 @@ short drive on the soil from a scratch assets folder (`--into`,
 line and icon in earth-sim, the pin, and `cargo xtask scripts` (its history
 says whether any stock machine moved).
 
+## The cab
+
+`machines doctor cab <name>` says what the mod has in its cab that the build
+left out or standing still:
+
+| Check | What it found | What to do |
+|---|---|---|
+| `cab.mirrors` | no mirror glass | The importer takes the mod's `<mirrors>`, and where it lists none finds the glasses itself, cut from any shape named a mirror that faces the seat. Nodes named otherwise go in the spec's `mirrors = ["node"]`. Never a rectangle laid over the art |
+| `cab.levers` | levers or pedals nothing turns | The mod turns them by a script: read it as `pedals_on_load` in `shown.rs` does |
+| `cab.parts` | i3ds only the mod's own script links in | Look at each element it names: what the machine is seen with is a graft in `shown.rs`, the mod's own screens and stickers are let be |
+| `cab.paint` | `body_color` copied from the mod as it stands | The mod's colours are linear, ours sRGB; the fix gives the figure. Then hold it against the maker's photographs |
+
+Then look: earth-sim's `scripts/sim.py cab-look --machine <chassis>` takes
+five pictures from the seat into `out/cab-look/` (ahead, each side, the
+controls let go and held), about 20 s.
+
 ## The lock: an import must not move another machine
 
 Every build ends with one line: `models: 43 as locked`, or the models it
@@ -162,3 +178,9 @@ not fixed inside the import, where nobody is measuring the stock machines.
 | Blade slips under load | lift rams sized from another machine by weight | the sized hold at the edge |
 | Sinks, rolls into its cut (earth-sim) | the soil laid the blade off its centre; plates bearing from their own rut | a sim fault: its own job |
 | Pivots at 5 deg/s (earth-sim) | rigid track wheels; sideways grip too high | a red on the D71 for days: a red on a stock machine is a job, not a baseline |
+| Mirror like a panel stuck in front of the machine | a rectangle placed by hand over a mirror the mod draws | `doctor cab`, `cab-look` |
+| No travel pedals | a script of the mod's adds them, from an i3d with its shapes written as text | `doctor cab` |
+| Orange too red and strong | the mod's linear colour copied as sRGB | `doctor cab` |
+| Everything drawn twice, flickering where the copies cross | the mod's coarser level of detail (`lodDistance`) drawn over the fine one | the triangle count; the importer now takes the first level only |
+| No windows from the seat | glass modelled from outside only | `cab-look`; the build now draws a one-sided pane's other side |
+| A picture crooked in its monitor | the screen's corners fitted level, not to its own sides | `cab-look` |
