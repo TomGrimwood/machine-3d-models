@@ -1465,11 +1465,14 @@ impl Build<'_, '_> {
                 "tilt" | "grab" => {
                     let [lo, hi] = joint.rotation.limits().unwrap_or([-0.61, 0.61]);
                     let actuator = if name == "tilt" { "function.coupler_tilt".to_owned() } else { format!("function.{name}") };
+                    // What full lever turns a grab at is the mod's to say.
+                    let stated = joint.rotation.speed.abs();
+                    let rate = if name == "grab" && stated > 0.01 { stated } else { 1.0 };
                     self.f.actuator.push(
                         El::new("intvelocity")
                             .with("name", actuator)
                             .with("joint", name.clone())
-                            .with("ctrlrange", "-1 1")
+                            .with("ctrlrange", format!("{:.5} {rate:.5}", -rate))
                             .with("actrange", format!("{lo:.5} {hi:.5}"))
                             .with("kp", "1.2e7")
                             .with("kv", "0")
