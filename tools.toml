@@ -1,4 +1,7 @@
 # The tools shipped, and what their mods do not state. A tool not listed here is not built.
+# `label`: what a player is shown, in plain English: what the tool is, not its
+# maker's or its mod's name for it. A bucket is shown with its width beside it;
+# tilt-rotators are told apart by how far they tilt each way.
 # [PUB] masses: Liebherr R 924 brochure (2022), Volvo ECR145E/ECR235E spec sheet.
 
 [pack.liebherr_r924]
@@ -12,50 +15,56 @@ Udims = [0.16, 0.16, 0.17, 1.0]
 [tool.hex_attachments_22_380rake]
 pack = "hex_attachments_22"
 source = "hex attachments 22/380rake.xml"
+label = "Rake"
 
 [tool.hex_attachments_22_crusherbucket]
 digs = false
 pack = "hex_attachments_22"
 source = "hex attachments 22/CrusherBucket.xml"
+label = "Crusher bucket"
 
 [tool.hex_attachments_22_exstumpgrinder]
 pack = "hex_attachments_22"
 source = "hex attachments 22/EXstumpGrinder.xml"
+label = "Stump grinder"
 
 [tool.hex_attachments_22_hb30]
 pack = "hex_attachments_22"
 source = "hex attachments 22/HB30.xml"
+label = "Hydraulic breaker"
 
 [tool.hex_attachments_22_rotor]
 pack = "hex_attachments_22"
 source = "hex attachments 22/rotor.xml"
+label = "Tilt-rotator 18°"
 
 [tool.hex_attachments_25_adapter]
 pack = "hex_attachments_25"
 source = "hex attachments 25/adapter.xml"
+label = "Loader tool adapter"
 
 [tool.hex_attachments_25_bucket]
 pack = "hex_attachments_25"
 source = "hex attachments 25/bucket.xml"
-label = "Bucket"
+label = "Digging bucket"
 tip = { jl = [-0.65, 1.3956, 0.0007], jr = [0.65, 1.3956, 0.0007], z = [0.0, 0.9472, 0.7989] }
 
 [tool.hex_attachments_25_bucketbig]
 pack = "hex_attachments_25"
 source = "hex attachments 25/bucketBig.xml"
-label = "Bucket (big)"
+label = "Digging bucket"
 tip = { jl = [-0.8797, 1.9816, -0.2379], jr = [0.8797, 1.9816, -0.2379], z = [0.0, 1.3427, 0.9485] }
 
 [tool.john_deere_335p_bucket]
 pack = "john_deere_335p"
 source = "john_deere_335p/xml/Bucket.xml"
-label = "JD 84 in HD bucket"
+label = "Loader bucket"
 mass = 290.0
 
 [tool.volvo_l90_l90shovel]
 pack = "volvo_l90"
 source = "volvo_l90/vehicles/volvo/l90Shovel/l90Shovel.xml"
-label = "Volvo L90 bucket"
+label = "Loader bucket"
 # The top of its back plate reaches as far from the pin as its edge.
 tip = { jl = [-1.3778, 1.2833, 0.0569], jr = [1.3778, 1.2833, 0.0569], z = [0.0, 0.066, -0.193] }
 # [ASM] a 2.7 m³ general purpose bucket.
@@ -64,72 +73,84 @@ mass = 1300.0
 [tool.liebherr_r924_bucket1]
 pack = "liebherr_r924"
 source = "liebherr_r924/bucket1.xml"
-label = "Bucket"
+label = "Digging bucket"
 mass = 910.0
 tip = { jl = [-0.475, 1.3295, -0.2229], jr = [0.475, 1.3295, -0.2229], z = [0.0, 0.7305, 0.7731] }
 
 [tool.liebherr_r924_bucketgrading]
 pack = "liebherr_r924"
 source = "liebherr_r924/bucketGrading.xml"
+label = "Grading bucket"
 mass = 850.0
 tip = { jl = [-1.21, 1.0955, 0.0201], jr = [1.21, 1.0955, 0.0201], z = [0.0, 0.8625, 0.4871] }
 
 [tool.liebherr_r924_buckettilt]
 pack = "liebherr_r924"
 source = "liebherr_r924/bucketTilt.xml"
+label = "Tilt bucket"
 mass = 890.0
 
 [tool.liebherr_r924_buckettrenching]
 pack = "liebherr_r924"
 source = "liebherr_r924/bucketTrenching.xml"
+label = "Trenching bucket"
 tip = { jl = [-0.343, 1.6355, 0.1151], jr = [0.343, 1.6355, 0.1151], z = [0.0, 0.9735, 0.8281] }
 
 [tool.liebherr_r924_frontblade]
 pack = "liebherr_r924"
 source = "liebherr_r924/frontBlade.xml"
+label = "Front blade"
 mass = 790.0
 
 [tool.liebherr_r924_tiltrotator]
 pack = "liebherr_r924"
 source = "liebherr_r924/tiltRotator.xml"
+label = "Tilt-rotator 35°"
 mass = 787.0
 
 [tool.volvo_ecr145_balde_01]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/balde_01.xml"
+label = "Digging bucket"
 
 [tool.volvo_ecr145_balde_02]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/balde_02.xml"
+label = "Ditch cleaning bucket"
 
 [tool.volvo_ecr145_balde_03]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/balde_03.xml"
+label = "Trenching bucket"
 
 [tool.volvo_ecr145_balde_04]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/balde_04.xml"
+label = "Deep ditch cleaning bucket"
 
 [tool.volvo_ecr145_diggingbucket]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/diggingBucket.xml"
+label = "Rock bucket"
 mass = 480.0
 tip = { jl = [0.4453, -0.5295, -1.4127], jr = [0.4453, 0.5295, -1.4127], z = [-0.7309, 0.0, -0.8263] }
 
 [tool.volvo_ecr145_gradingbucket]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/gradingBucket.xml"
+label = "Grading bucket"
 tip = { jl = [0.3582, -0.9157, -1.0628], jr = [0.3582, 0.9157, -1.0628], z = [-0.5143, 0.0, -0.6572] }
 
 [tool.volvo_ecr145_rototilt]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/rototilt.xml"
-label = "Steelwrist X20"
+label = "Tilt-rotator 45°"
 tilt_axis = 2
 
 [tool.volvo_ecr145_trenchingbucket]
 pack = "volvo_ecr145"
 source = "volvo_ecr145/xmlFilename/trenchingBucket.xml"
+label = "Trenching bucket"
 mass = 330.0
 tip = { jl = [0.206, -0.3059, -1.3272], jr = [0.206, 0.3059, -1.3272], z = [-0.7782, 0.0, -0.698] }
 
@@ -139,7 +160,7 @@ tip = { jl = [0.206, -0.3059, -1.3272], jr = [0.206, 0.3059, -1.3272], z = [-0.7
 [tool.fs25_cat_next_gen_dozers_pack_d7ripper]
 pack = "fs25_cat_next_gen_dozers_pack/fs25_cat_d7ng_fs25"
 source = "fs25_cat_next_gen_dozers_pack/FS25_CAT_D7NG_FS25/d7Ripper.xml"
-label = "Multi-shank ripper"
+label = "Three-shank ripper"
 lift_range = [-30.0, 31.0]
 published = { penetration = 0.644, clearance = 0.805, penetration_force = 100.0, pryout_force = 187.0 }
 
@@ -148,7 +169,7 @@ published = { penetration = 0.644, clearance = 0.805, penetration_force = 100.0,
 [tool.fs22_komatsu_d375a_fsm_375ripper]
 pack = "fs22_komatsu_d375a_fsm"
 source = "fs22_komatsu_d375a_fsm/375ripper.xml"
-label = "Giant ripper"
+label = "Single-shank ripper"
 lift_range = [-43.0, 43.0]
 published = { penetration = 1.485, clearance = 1.12 }
 
@@ -156,7 +177,7 @@ published = { penetration = 1.485, clearance = 1.12 }
 [tool.fs25_liebherrlr636_bucketfront]
 pack = "fs25_liebherrlr636"
 source = "fs25_liebherrlr636/bucketFront.xml"
-label = "LR 636 bucket"
+label = "Loader bucket"
 # Its teeth's tips and the floor's back, off its mesh: the estimate read the
 # grille over its mouth as the edge.
 tip = { jl = [-1.25, 1.5, -0.09], jr = [1.25, 1.5, -0.09], z = [0.0, 0.4, -0.17] }

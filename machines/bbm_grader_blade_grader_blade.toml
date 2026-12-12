@@ -3,7 +3,7 @@ class = "grader_blade"
 model = "bbm_grader_blade_grader_blade"
 source = "bbm_grader_blade/graderBlade.xml"
 art = "fs/bbm_grader_blade/grader_blade"
-label = "BBM grader blade"
+label = "Grader blade"
 hidden = ["brandDecalLeft", "brandDecalRight", "effects"]
 body_color = [0.1, 0.1, 0.11, 1.0]
 
