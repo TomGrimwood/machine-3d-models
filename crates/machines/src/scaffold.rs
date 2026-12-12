@@ -270,7 +270,17 @@ fn starter(template_text: &str, template_name: &str, class: &str, source: &str, 
             continue;
         }
         if in_table.is_empty() && key == "body_color" {
-            let _ = writeln!(out, "{t}");
+            let own = crate::store::text_of(&v.path).ok().and_then(|text| {
+                let doc = roxmltree::Document::parse(&text).ok()?;
+                crate::cab::colours(&doc).into_iter().next()
+            });
+            let _ = match own {
+                Some((name, c)) => {
+                    let [r, g, b] = c.map(crate::paint::srgb);
+                    writeln!(out, "body_color = [{r:.3}, {g:.3}, {b:.3}, 1.0]  # the mod's {name}, as sRGB: TODO against the maker's photographs")
+                }
+                None => writeln!(out, "{t}"),
+            };
             continue;
         }
         // A part's mass is the template's scaled to this machine's weight.

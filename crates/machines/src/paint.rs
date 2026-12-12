@@ -28,7 +28,7 @@ fn stem_of(file: &str) -> String {
 const LIBRARY_GREY: [f64; 3] = [0.12, 0.12, 0.12];
 
 /// A linear FS colour channel as MJCF's rgba takes it.
-fn srgb(c: f64) -> f64 {
+pub(crate) fn srgb(c: f64) -> f64 {
     if c <= 0.003_130_8 { 12.92 * c } else { 1.055 * c.powf(1.0 / 2.4) - 0.055 }
 }
 

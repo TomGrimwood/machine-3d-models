@@ -8,6 +8,7 @@ pub mod adopt;
 pub mod arm;
 pub mod belt;
 pub mod blade;
+pub mod cab;
 pub mod bundle;
 pub mod catalog;
 pub mod crawler_loader;
@@ -524,7 +525,7 @@ impl Machine {
     /// mod states, placed in the vehicle as assembled (`i3d-to-mjcf`'s
     /// fittings export, before any node is forced visible), less the lamps
     /// on what the spec hides.
-    fn write_fittings(&self, loaded: &mut i3d_to_mjcf::Loaded, out: &Path) -> Result<()> {
+    fn write_fittings(&self, loaded: &mut i3d_to_mjcf::Loaded, out: &Path) -> Result<i3d_to_mjcf::fittings::Fittings> {
         let export = |loaded: &_| i3d_to_mjcf::fittings::of(loaded, StartPose::Authored).with_context(|| format!("{}: fittings", self.name));
         let mut fittings = export(loaded)?;
         let drawn: Vec<bool> = loaded.scene.nodes.iter().map(|n| n.visible).collect();
@@ -543,7 +544,8 @@ impl Machine {
         let path = dir.join(format!("{}.json", self.name));
         // Replaced, never written through: the tree may be a linked copy.
         let _ = std::fs::remove_file(&path);
-        std::fs::write(&path, json + "\n").with_context(|| format!("write {}", path.display()))
+        std::fs::write(&path, json + "\n").with_context(|| format!("write {}", path.display()))?;
+        Ok(fittings)
     }
 
     /// Build this machine into the `assets/` tree at `out`.
@@ -568,7 +570,7 @@ impl Machine {
             None => shown::assemble_loaded(&mods.join(&self.source), &options),
         }
         .with_context(|| format!("assemble {}", self.name))?;
-        self.write_fittings(&mut loaded, out)?;
+        let fittings = self.write_fittings(&mut loaded, out)?;
         for name in &self.force_visible {
             let id = loaded
                 .vehicle
@@ -709,6 +711,7 @@ impl Machine {
                 ..Default::default()
             });
         }
+        let gaps = cab::gaps(&forge, &fittings)?;
         let notes = std::mem::take(&mut forge.notes);
         let requirements = std::mem::take(&mut forge.requirements);
         let mut built = forge.finish()?;
@@ -723,6 +726,7 @@ impl Machine {
             facts,
             rules: notes,
             requirements,
+            gaps,
             build: doctor::provenance::build_of(self.spec_path.as_deref().and_then(Path::parent).unwrap_or(Path::new("."))),
             doctor: None,
         }

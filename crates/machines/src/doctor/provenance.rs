@@ -128,6 +128,9 @@ pub struct Provenance {
     pub rules: Vec<Note>,
     #[serde(default)]
     pub requirements: Vec<Requirement>,
+    /// What the build left undone in the cab ([`crate::cab`]).
+    #[serde(default)]
+    pub gaps: Vec<super::Finding>,
     #[serde(default)]
     pub build: Build,
     /// Written after the doctor has examined the build.
