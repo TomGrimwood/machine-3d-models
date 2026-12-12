@@ -179,8 +179,12 @@ pub fn compose(v: &i3d_to_mjcf::vehicle::Vehicle) -> Parts {
         .chain(v.attachers.iter().map(|a| a.node.clone()))
         .filter(|n| named(n, &["ripper", "winch", "rear"]))
         .collect();
-    // FS's rotation axis 1 (y) is up: a tool turning about it is a swing.
-    let swings = v.tools.iter().any(|t| matches!(t.motion, Some(Motion::Rotation { axis: 1, .. })) && named(&t.node, &["swing", "slew", "rotat", "cabin", "upper"]));
+    // FS's rotation axis 1 (y) is up: a tool turning about it is a swing, by
+    // its name or by the stick that works it (a crane's arm).
+    let swings = v.tools.iter().any(|t| {
+        matches!(t.motion, Some(Motion::Rotation { axis: 1, .. }))
+            && (named(&t.node, &["swing", "slew", "rotat", "cabin", "upper"]) || t.control.as_deref() == Some("AXIS_CRANE_ARM"))
+    });
     let blade: Vec<String> = v
         .tools
         .iter()
@@ -362,7 +366,10 @@ pub fn unpack(mod_path: &Path, mods: &Path) -> Result<PathBuf> {
             std::os::unix::fs::symlink(std::fs::canonicalize(mod_path)?, &folder)?;
         }
     } else if !folder.exists() {
-        open_archive(mod_path, &folder)?;
+        // A mod that will not open leaves no folder to be taken for one.
+        open_archive(mod_path, &folder).inspect_err(|_| {
+            let _ = std::fs::remove_dir_all(&folder);
+        })?;
     }
     open_inner(&folder)?;
     Ok(folder)
