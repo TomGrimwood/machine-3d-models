@@ -8,6 +8,7 @@ pub mod adopt;
 pub mod arm;
 pub mod belt;
 pub mod blade;
+pub mod cab;
 pub mod bundle;
 pub mod catalog;
 pub mod crawler_loader;
@@ -18,12 +19,14 @@ pub mod el;
 pub mod excavator;
 pub mod forge;
 pub mod grader;
+pub mod hauler;
 pub mod inspect;
 pub mod loader;
 pub mod lock;
 pub mod measure;
 pub mod mesh;
 pub mod motion_path;
+pub mod pads;
 pub mod paint;
 pub mod published;
 pub mod pose;
@@ -39,6 +42,7 @@ pub mod tips;
 pub mod tool;
 pub mod tread;
 pub mod truck;
+pub mod tub;
 pub mod tyres;
 pub mod wheel_loader;
 
@@ -288,6 +292,10 @@ pub struct Machine {
     pub art: String,
     #[serde(default)]
     pub hidden: Vec<String>,
+    /// The nodes that draw its mirrors' glass, where the mod neither lists
+    /// them in its `<mirrors>` nor calls them mirrors.
+    #[serde(default)]
+    pub mirrors: Vec<String>,
     /// FS nodes welded to the chassis.
     #[serde(default)]
     pub carrier: Vec<String>,
@@ -375,6 +383,7 @@ pub struct Machine {
     pub wheel_loader: Option<wheel_loader::Spec>,
     pub crawler_loader: Option<crawler_loader::Spec>,
     pub truck: Option<truck::Spec>,
+    pub hauler: Option<hauler::Spec>,
     pub blade: Option<blade::Spec>,
     /// Tools (by id or pack) of another machine's own that it takes too:
     /// the doctor fails another machine's tool offered at its mounts unless
@@ -500,6 +509,10 @@ impl Machine {
             let mass = p.mass(self)?;
             self.truck.as_mut().context("checked")?.total_mass = mass;
         }
+        if self.hauler.is_some() {
+            let mass = p.mass(self)?;
+            self.hauler.as_mut().context("checked")?.total_mass = mass;
+        }
         if let Some(t) = &mut self.track {
             t.top_speed = tracked_speed.map(|v| v * 3.6);
         }
@@ -527,17 +540,29 @@ impl Machine {
 
     /// `fittings/<name>.json`: the lamps, mirrors, cameras and monitors its
     /// mod states, placed in the vehicle as assembled (`i3d-to-mjcf`'s
-    /// fittings export, before any node is forced visible).
-    fn write_fittings(&self, loaded: &i3d_to_mjcf::Loaded, out: &Path) -> Result<()> {
-        let json = i3d_to_mjcf::fittings::of(loaded, StartPose::Authored)
-            .and_then(|f| f.to_json())
-            .with_context(|| format!("{}: fittings", self.name))?;
+    /// fittings export, before any node is forced visible), less the lamps
+    /// on what the spec hides.
+    fn write_fittings(&self, loaded: &mut i3d_to_mjcf::Loaded, out: &Path) -> Result<i3d_to_mjcf::fittings::Fittings> {
+        let export = |loaded: &_| i3d_to_mjcf::fittings::of(loaded, StartPose::Authored).with_context(|| format!("{}: fittings", self.name));
+        let mut fittings = export(loaded)?;
+        let drawn: Vec<bool> = loaded.scene.nodes.iter().map(|n| n.visible).collect();
+        for node in loaded.scene.nodes.iter_mut().filter(|n| self.hidden.contains(&n.name)) {
+            node.visible = false;
+        }
+        fittings.lamps = export(loaded)?.lamps;
+        loaded.scene.nodes.iter_mut().zip(drawn).for_each(|(n, v)| n.visible = v);
+        for name in &self.mirrors {
+            let id = loaded.vehicle.node(&loaded.scene, name).with_context(|| format!("{}: no mirror `{name}`", self.name))?;
+            fittings.mirrors.extend(i3d_to_mjcf::fittings::glasses(loaded, id));
+        }
+        let json = fittings.to_json().with_context(|| format!("{}: fittings", self.name))?;
         let dir = out.join("fittings");
         std::fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
         let path = dir.join(format!("{}.json", self.name));
         // Replaced, never written through: the tree may be a linked copy.
         let _ = std::fs::remove_file(&path);
-        std::fs::write(&path, json + "\n").with_context(|| format!("write {}", path.display()))
+        std::fs::write(&path, json + "\n").with_context(|| format!("write {}", path.display()))?;
+        Ok(fittings)
     }
 
     /// Build this machine into the `assets/` tree at `out`.
@@ -562,7 +587,7 @@ impl Machine {
             None => shown::assemble_loaded(&mods.join(&self.source), &options),
         }
         .with_context(|| format!("assemble {}", self.name))?;
-        self.write_fittings(&loaded, out)?;
+        let fittings = self.write_fittings(&mut loaded, out)?;
         for name in &self.force_visible {
             let id = loaded
                 .vehicle
@@ -649,12 +674,13 @@ impl Machine {
             "wheel_loader" => wheel_loader::build(&mut forge)?,
             "crawler_loader" => crawler_loader::build(&mut forge)?,
             "truck" => truck::build(&mut forge)?,
+            "hauler" => hauler::build(&mut forge)?,
             "grader_blade" => blade::build(&mut forge)?,
             other => bail!("{}: no rules for class `{other}`", self.name),
         }
         let tyred = match self.class.as_str() {
             "excavator" => self.track.is_none(),
-            "grader" | "wheel_loader" | "truck" => true,
+            "grader" | "wheel_loader" | "truck" | "hauler" => true,
             _ => false,
         };
         if tyred {
@@ -702,6 +728,7 @@ impl Machine {
                 ..Default::default()
             });
         }
+        let gaps = cab::gaps(&forge, &fittings)?;
         let notes = std::mem::take(&mut forge.notes);
         let requirements = std::mem::take(&mut forge.requirements);
         let mut built = forge.finish()?;
@@ -716,6 +743,7 @@ impl Machine {
             facts,
             rules: notes,
             requirements,
+            gaps,
             build: doctor::provenance::build_of(self.spec_path.as_deref().and_then(Path::parent).unwrap_or(Path::new("."))),
             doctor: None,
         }

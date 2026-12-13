@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use anyhow::{Context, Result};
+use glam::Vec3;
 use i3d_to_mjcf::texture::Image;
 use meshopt::{SimplifyOptions, VertexDataAdapter};
 
@@ -19,6 +20,10 @@ const MAX_DEPTH: u32 = 9;
 /// Two faces at a welded vertex facing more nearly apart than this (the
 /// cosine between them) are the two sides of one sheet.
 const BACK_TO_BACK: f32 = -0.9;
+/// The least sheet of glass that is a pane, m²: less is a lamp's lens.
+const PANE: f32 = 0.03;
+/// A pane's other side is within this of it, m.
+const PANE_THICK: f32 = 0.03;
 
 /// Indexed triangles with optional texture coordinates.
 #[derive(Clone, Debug, Default)]
@@ -41,6 +46,58 @@ impl Mesh {
             self.uvs.resize(self.positions.len(), [0.0, 0.0]);
         }
         self.faces.extend(faces.iter().map(|f| f.map(|i| i + base)));
+    }
+
+    /// A cab's glass to be seen from its seat too: each pane drawn from one
+    /// side only has its other side drawn. Most mods model both; one that
+    /// does not (the ZX300) leaves its operator no windows.
+    #[must_use]
+    pub fn with_both_sides(mut self) -> Self {
+        let at = |i: u32| Vec3::from_array(self.positions[i as usize]);
+        let tris: Vec<[Vec3; 3]> = self.faces.iter().map(|f| f.map(at)).collect();
+        let cross: Vec<Vec3> = tris.iter().map(|[a, b, c]| (*b - *a).cross(*c - *a)).collect();
+        let sheet = sheets(&tris);
+        let mut area: HashMap<usize, f32> = HashMap::new();
+        for (s, n) in sheet.iter().zip(&cross) {
+            *area.entry(*s).or_default() += 0.5 * n.length();
+        }
+        let backed = |k: usize| {
+            let (n, middle) = (cross[k].normalize_or_zero(), tris[k].iter().sum::<Vec3>() / 3.0);
+            tris.iter().zip(&cross).any(|([a, b, c], m)| {
+                let back = m.normalize_or_zero();
+                if back.dot(n) > -0.7 {
+                    return false;
+                }
+                // Where the line through the face's middle, square to it,
+                // meets the other's plane, and whether that is on it.
+                let away = (*a - middle).dot(back) / n.dot(back);
+                let p = middle + n * away;
+                let inside = |u: Vec3, v: Vec3| (v - u).cross(p - u).dot(back) >= -1e-6;
+                away.abs() < PANE_THICK && inside(*a, *b) && inside(*b, *c) && inside(*c, *a)
+            })
+        };
+        let bare: Vec<usize> = (0..tris.len()).filter(|&k| area[&sheet[k]] > PANE && !backed(k)).collect();
+        // A solid pane's rim has nothing behind it either: only a sheet
+        // that is mostly bare is drawn from one side.
+        let mut open: HashMap<usize, f32> = HashMap::new();
+        for &k in &bare {
+            *open.entry(sheet[k]).or_default() += 0.5 * cross[k].length();
+        }
+        let bare: Vec<[u32; 3]> =
+            bare.into_iter().filter(|&k| open[&sheet[k]] > 0.5 * area[&sheet[k]]).map(|k| self.faces[k]).collect();
+        let (positions, uvs) = (self.positions.clone(), self.uvs.clone());
+        let mut used: HashMap<u32, u32> = HashMap::new();
+        for [a, b, c] in bare {
+            let face = [a, c, b].map(|i| {
+                *used.entry(i).or_insert_with(|| {
+                    self.positions.push(positions[i as usize]);
+                    self.uvs.extend(uvs.get(i as usize));
+                    self.positions.len() as u32 - 1
+                })
+            });
+            self.faces.push(face);
+        }
+        self
     }
 
     /// No texture coordinates, coincident vertices (to 10 um) merged, and the
@@ -249,9 +306,43 @@ fn split(p: &[[f32; 3]; 3], t: &[[f32; 2]; 3], depth: u32, scale: [f32; 2], imag
     split(&[pm, p[b], p[c]], &[tm, t[b], t[c]], depth + 1, scale, image, out);
 }
 
+/// The sheet each triangle is of: those joined at their corners, to 10 um.
+fn sheets(tris: &[[Vec3; 3]]) -> Vec<usize> {
+    let mut corner: HashMap<[i64; 3], usize> = HashMap::new();
+    let mut parent: Vec<usize> = (0..tris.len()).collect();
+    fn root(parent: &mut [usize], mut i: usize) -> usize {
+        while parent[i] != i {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        i
+    }
+    for (k, t) in tris.iter().enumerate() {
+        for p in t {
+            let key = p.to_array().map(|c| (f64::from(c) * 1e5).round() as i64);
+            let other = *corner.entry(key).or_insert(k);
+            let (a, b) = (root(&mut parent, k), root(&mut parent, other));
+            parent[a] = b;
+        }
+    }
+    (0..tris.len()).map(|k| root(&mut parent, k)).collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pane_drawn_from_outside_gets_its_inside_once() {
+        let one = Mesh {
+            positions: vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 1.0, 0.0], [0.0, 1.0, 0.0]],
+            uvs: Vec::new(),
+            faces: vec![[0, 1, 2], [0, 2, 3]],
+        };
+        let both = one.with_both_sides();
+        assert_eq!((both.faces.len(), both.positions.len()), (4, 8));
+        assert_eq!(both.with_both_sides().faces.len(), 4);
+    }
 
     #[test]
     fn a_sheet_drawn_from_both_sides_keeps_them_apart() {

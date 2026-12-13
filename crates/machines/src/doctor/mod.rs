@@ -61,6 +61,7 @@ pub const TOPICS: &[(&str, &[&str], &str)] = &[
     ("contact", &["contact."], "friction, shapes near the ground, the names the rig and soil bind"),
     ("render", &["render."], "meshes against their shapes, missing or mirrored art"),
     ("names", &["names.", "blade."], "the interface earth-sim binds by name, and the blade functions published"),
+    ("cab", &["cab."], "the cab against the mod: mirrors, levers and pedals that move, parts only its script adds, its paint"),
     ("tools", &["ripper."], "a ripper hung at the machine's mount: its reach against the published"),
     ("range", &["figure."], "the spec sheet's figures measured on the machine as built, against `[published]` (the MJCF's own, and earth-sim's sheets)"),
     ("published", &["published."], "the figures its class's checks judge it by, stated"),

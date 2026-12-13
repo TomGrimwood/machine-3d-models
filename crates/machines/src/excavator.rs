@@ -408,6 +408,9 @@ fn claim(f: &mut Forge) -> Result<()> {
         if let Ok(id) = f.node("crawler") {
             f.claimed.insert(id);
         }
+        // A belt drawn pad by pad is laid as our shoes.
+        let pads = crate::pads::belts(f);
+        f.claimed.extend(pads);
     }
     for node in &m.carrier {
         let id = f.node(node)?;

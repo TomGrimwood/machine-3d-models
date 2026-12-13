@@ -1094,6 +1094,7 @@ pub(super) fn reach(j: &super::model::Joint) -> f64 {
 }
 
 pub const CHECKS: &[Check] = &[
+    Check { id: "cab.gaps", explain: "What the mod draws or adds that the build left out or still: mirrors with no glass found (cab.mirrors), levers and pedals no input turns (cab.levers), i3ds its own script links in that nothing read (cab.parts), paint copied in linear light (cab.paint).", past: "the ZX300: a flat panel for a mirror, no travel pedals, a paint too red", run: cab_gaps },
     Check { id: "wheels.found", explain: "Finds the running gear by rule: a round collision shape on a body spinning on a horizontal hinge, reaching the ground. Every other wheel check stands on it.", past: "-", run: wheels_found },
     Check { id: "wheels.drawn", explain: "Each wheel's contact radius against its drawn tyre (on a track, the drawn roller plus a shoe), width against the drawn tread, and the drawn tyre's middle against the contact's (render.wheels).", past: "JD335P/JD334P radius 0.42 typed against a 0.468 mesh; R924/ECR145 rollers a link proud (7 cm high); L90 rims only; EWR twins bearing on 0.4 of 0.6 m", run: wheels_drawn },
     Check { id: "wheels.plane", explain: "Every wheel's or roller's lowest point on one ground line, and that line level under the chassis: a wheel off the line rocks the machine, a sloped line stands it tilted.", past: "the D71's belt wrapped a shoe into the ground; the R924's rollers 7 cm proud", run: wheels_plane },
@@ -1251,6 +1252,11 @@ fn ripper_reach(t: &Model, on: &dyn Fn(DVec3) -> DVec3, ground: f64, part: Strin
         let fix = if level == Level::Ok { "" } else { fix };
         out.push(find("ripper.reach", part.clone(), format!("{what} {measured:.3} m"), format!("{want:.3} m published ±{tol:.3}"), level, fix));
     }
+}
+
+/// What the build found undone in the cab.
+fn cab_gaps(ctx: &Ctx) -> Vec<Finding> {
+    ctx.prov.map(|p| p.gaps.clone()).unwrap_or_default()
 }
 
 /// The check whose id or topic is `id`.

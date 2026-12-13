@@ -38,13 +38,32 @@ fn write(entry: &mut impl Read, path: &Path) -> Result<()> {
 }
 
 /// Every file of a mod zip into `dir`, refusing paths that leave it.
+///
+/// A file the archive holds damaged (a download with a hole in it) is left
+/// out and named, as the game loads a mod without a texture it cannot read;
+/// the rest is unpacked.
 pub(crate) fn extract<R: Read + Seek>(archive: &mut ZipArchive<R>, dir: &Path) -> Result<()> {
+    let mut damaged = Vec::new();
     for i in 0..archive.len() {
-        let mut entry = archive.by_index(i)?;
+        let name = archive.name_for_index(i).unwrap_or("?").to_owned();
+        let mut entry = match archive.by_index(i) {
+            Ok(entry) => entry,
+            Err(e) => {
+                damaged.push(format!("{name} ({e})"));
+                continue;
+            }
+        };
         let Some(relative) = entry.enclosed_name() else { continue };
         if !entry.is_dir() {
-            write(&mut entry, &dir.join(relative))?;
+            let path = dir.join(relative);
+            if let Err(e) = write(&mut entry, &path) {
+                let _ = fs::remove_file(&path);
+                damaged.push(format!("{name} ({e:#})"));
+            }
         }
+    }
+    if !damaged.is_empty() {
+        eprintln!("{}: damaged in its archive, left out: {}", dir.display(), damaged.join(", "));
     }
     Ok(())
 }

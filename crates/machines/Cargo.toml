@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 anyhow = "1"
-i3d-to-mjcf = { git = "https://github.com/TomGrimwood/i3d-to-mjcf.git", branch = "main" }
+i3d-to-mjcf = { git = "https://github.com/TomGrimwood/i3d-to-mjcf.git", branch = "hm460" }
 glam = "0.32"
 meshopt = "0.7"
 rayon = "1"
