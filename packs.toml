@@ -9,6 +9,7 @@ title = "Volvo EWR170E"
 author = "Modsfsls"
 game = "FS25"
 file = "EWR170E.zip"
+note = "No bucket comes with it: get Excavator Attachments or the Liebherr R924 too."
 url = "https://farmingsimulator25mods.com/volvo-ewr170e-v1-0/"
 size_mb = 15
 
@@ -133,5 +134,6 @@ title = "Hitachi ZX300LC-7"
 author = "NETROS"
 game = "FS25"
 file = "FS25_HitachiZX300_NETROS.zip"
+note = "No bucket comes with it: get Excavator Attachments or the Liebherr R924 too."
 url = "https://www.modland.net/fs25-mods/vehicles/hitachi-zx-300.html"
 size_mb = 177
