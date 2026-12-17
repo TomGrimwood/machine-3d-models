@@ -186,7 +186,7 @@ fn downloads(dir: &Path) -> Result<Vec<Download>> {
         .flatten()
         .filter(|e| is_archive(&e.path()))
         .filter_map(|e| {
-            let about = fs::metadata(e.path()).ok().filter(fs::Metadata::is_file)?;
+            let about = fs::metadata(e.path()).ok().filter(|m| m.is_file() && m.len() > 0)?;
             let time = about.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
             Some(Download { file: e.file_name().to_string_lossy().into_owned(), size: about.len(), time })
         })
