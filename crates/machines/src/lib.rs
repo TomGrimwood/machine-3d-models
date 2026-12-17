@@ -21,6 +21,7 @@ pub mod excavator;
 pub mod forge;
 pub mod grader;
 pub mod hauler;
+pub mod import;
 pub mod inspect;
 pub mod loader;
 pub mod lock;

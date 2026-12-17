@@ -12,6 +12,25 @@ cargo run --release -p machines -- --bundle /path/to/asset-packs.zip -o /path/to
 
 Name machines or tools after the paths to build only those.
 
+## From downloads, without the zip
+
+```bash
+machines mods                          # the mods, with a link to each one's page
+machines import ~/Downloads -o ~/mods  # convert the ones that are there
+```
+
+Nothing else is needed, not even this checkout: the program carries its
+specs. Each mod becomes a folder of its own, `~/mods/<id>/`, laid out as any
+build's assets. Run it again and it converts what is new or changed and
+removes what is no longer among the downloads. A mod is known by what is in
+it, so a renamed file is fine, and other archives are left alone. A RAR needs
+`unrar`, 7-Zip or Windows' own `tar`. `--json` on `mods`, and `import` always,
+speak JSON to a program that runs them (`crates/machines/src/import.rs`).
+
+Three mods wear wheels that come with the game and not with the mod; from
+downloads they wear one made here (`wheels.rs`), and a machine that borrows
+the D71's track shoe wears a plain one (`parts.rs`).
+
 ## The bundle
 
 `asset-packs.zip` holds:
@@ -29,7 +48,7 @@ crates/machines/   the class rules (excavator, dozer, loader, grader, truck,
                    grader blade, tool), bucket measuring, the catalog
 machines/*.toml    one machine each: what its mod does not state
 tools.toml         the tools shipped, and what their mods do not state
-packs.toml         each mod zip and the folder it unpacks to
+packs.toml         each mod: its zip, title, author, link and folder
 ```
 
 Reading FS's files is the generic [`i3d-to-mjcf`](https://github.com/TomGrimwood/i3d-to-mjcf) crate. What a mod

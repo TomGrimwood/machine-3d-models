@@ -13,6 +13,8 @@ const USAGE: &str =
     "usage: machines (--bundle <zip> [--packs DIR]... | --mods <unpacked mods> [--data DIR]...) -o <assets> [--machines DIR] [--relock] [name ...]\n\
      --packs: a folder of mod archives (ZIP or RAR) packs.toml names that the bundle does not carry\n\
      --relock: keep this build's models as machines/models.lock (a build says which models a change moved)\n\
+     machines mods [--json]: the mods to download and what each gives; machines import <downloads> -o <dir>:\n\
+     convert those in a folder, each into a folder of its own\n\
      machines inspect <mod>: what a mod states and what of it we do not read; machines new <mod> ...: start a\n\
      machine's spec; machines doctor ...: examine a built machine; machines cut <assets>: cut its whole drawn meshes\n\
      MACHINES_UNCUT=1: full_detail/ left whole (every triangle of the mods), for comparing with the cut";
@@ -23,6 +25,8 @@ fn run() -> Result<bool> {
     match given.first().map(String::as_str) {
         Some("doctor") => return machines::doctor::cli(&given[1..], &root),
         Some("new") => return machines::scaffold::cli(&given[1..], &root),
+        Some("mods") => return machines::import::list(&given[1..]),
+        Some("import") => return machines::import::cli(&given[1..]),
         Some("inspect") => return machines::inspect::cli(&given[1..]),
         Some("cut") => {
             let out = PathBuf::from(given.get(1).context(USAGE)?);
