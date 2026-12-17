@@ -47,6 +47,7 @@ pub mod truck;
 pub mod tub;
 pub mod tyres;
 pub mod wheel_loader;
+pub mod wheels;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
