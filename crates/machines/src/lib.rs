@@ -6,6 +6,7 @@
 
 pub mod adopt;
 pub mod arm;
+pub mod assets;
 pub mod belt;
 pub mod blade;
 pub mod cab;
