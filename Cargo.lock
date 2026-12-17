@@ -164,7 +164,7 @@ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 [[package]]
 name = "i3d-to-mjcf"
 version = "0.1.0"
-source = "git+https://github.com/TomGrimwood/i3d-to-mjcf.git?branch=hm460#422dd84dd0ae42608732ff309413c4f5e40d8da6"
+source = "git+https://github.com/TomGrimwood/i3d-to-mjcf.git?branch=main#a85a82a140e536302ac2e04aac32e6ad59f7e674"
 dependencies = [
  "anyhow",
  "glam",
