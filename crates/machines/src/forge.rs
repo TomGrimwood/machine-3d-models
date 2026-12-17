@@ -715,6 +715,9 @@ impl<'a> Forge<'a> {
                 if let Some(image) = cut {
                     *mesh = mesh.cut_to(image);
                 }
+                if material.starts_with("fs_glass") {
+                    *mesh = std::mem::take(mesh).with_both_sides();
+                }
                 if m.weld {
                     *mesh = mesh.welded();
                 }

@@ -31,6 +31,7 @@ fn template(class: &str, tracked: bool) -> &'static str {
         ("crawler_loader", _) => "loader_lr636",
         ("grader", _) => "grader_gd655",
         ("truck", _) => "truck_fh16",
+        ("hauler", _) => "hauler_hm460",
         ("excavator", true) => "volvo_ecr145",
         _ => "volvo_ewr170",
     }
@@ -87,6 +88,7 @@ fn tool_for(folder: &Path, mods: &Path, joint: &str) -> Option<(String, String)>
 fn class_of(v: &i3d_to_mjcf::vehicle::Vehicle) -> (&'static str, bool, String) {
     let parts = compose(v);
     let class = match (&parts.gear, &parts.tool) {
+        (Gear::Articulated, Tool::Tipper) => "hauler",
         (_, Tool::Tipper) => "truck",
         (Gear::Articulated, Tool::LoaderArm(_) | Tool::FrontLoader) => "wheel_loader",
         (Gear::Tracks, Tool::FrontLoader) => "crawler_loader",
@@ -177,8 +179,12 @@ pub fn compose(v: &i3d_to_mjcf::vehicle::Vehicle) -> Parts {
         .chain(v.attachers.iter().map(|a| a.node.clone()))
         .filter(|n| named(n, &["ripper", "winch", "rear"]))
         .collect();
-    // FS's rotation axis 1 (y) is up: a tool turning about it is a swing.
-    let swings = v.tools.iter().any(|t| matches!(t.motion, Some(Motion::Rotation { axis: 1, .. })) && named(&t.node, &["swing", "slew", "rotat", "cabin", "upper"]));
+    // FS's rotation axis 1 (y) is up: a tool turning about it is a swing, by
+    // its name or by the stick that works it (a crane's arm).
+    let swings = v.tools.iter().any(|t| {
+        matches!(t.motion, Some(Motion::Rotation { axis: 1, .. }))
+            && (named(&t.node, &["swing", "slew", "rotat", "cabin", "upper"]) || t.control.as_deref() == Some("AXIS_CRANE_ARM"))
+    });
     let blade: Vec<String> = v
         .tools
         .iter()
@@ -264,7 +270,17 @@ fn starter(template_text: &str, template_name: &str, class: &str, source: &str, 
             continue;
         }
         if in_table.is_empty() && key == "body_color" {
-            let _ = writeln!(out, "{t}");
+            let own = crate::store::text_of(&v.path).ok().and_then(|text| {
+                let doc = roxmltree::Document::parse(&text).ok()?;
+                crate::cab::colours(&doc).into_iter().next()
+            });
+            let _ = match own {
+                Some((name, c)) => {
+                    let [r, g, b] = c.map(crate::paint::srgb);
+                    writeln!(out, "body_color = [{r:.3}, {g:.3}, {b:.3}, 1.0]  # the mod's {name}, as sRGB: TODO against the maker's photographs")
+                }
+                None => writeln!(out, "{t}"),
+            };
             continue;
         }
         // A part's mass is the template's scaled to this machine's weight.
@@ -360,7 +376,10 @@ pub fn unpack(mod_path: &Path, mods: &Path) -> Result<PathBuf> {
             std::os::unix::fs::symlink(std::fs::canonicalize(mod_path)?, &folder)?;
         }
     } else if !folder.exists() {
-        open_archive(mod_path, &folder)?;
+        // A mod that will not open leaves no folder to be taken for one.
+        open_archive(mod_path, &folder).inspect_err(|_| {
+            let _ = std::fs::remove_dir_all(&folder);
+        })?;
     }
     open_inner(&folder)?;
     Ok(folder)
