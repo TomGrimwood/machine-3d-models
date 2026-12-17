@@ -39,6 +39,7 @@ pub mod parts;
 pub mod plates;
 pub mod ram;
 pub mod skins;
+pub mod specs;
 pub mod store;
 pub mod tips;
 pub mod tool;
