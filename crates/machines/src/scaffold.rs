@@ -417,18 +417,23 @@ pub(crate) fn open_inner(folder: &Path) -> Result<()> {
 /// A ZIP's or a RAR's files into `into`.
 ///
 /// # Errors
-/// The archive cannot be read, or a RAR with no `unrar` to open it.
+/// The archive cannot be read, or a RAR with no program here to open it.
 pub(crate) fn open_archive(archive: &Path, into: &Path) -> Result<()> {
     let ext = archive.extension().map(|x| x.to_string_lossy().to_lowercase()).unwrap_or_default();
     std::fs::create_dir_all(into)?;
     if ext == "rar" {
-        let ok = std::process::Command::new("unrar")
-            .args(["x", "-o+", "-inul"])
-            .arg(archive)
-            .arg(format!("{}/", into.display()))
-            .status()
-            .is_ok_and(|s| s.success());
-        anyhow::ensure!(ok, "{}: a RAR, and no `unrar` opened it: install unrar, or unpack it yourself (`unrar x {} <folder>/`) and give the folder", archive.display(), archive.display());
+        // Windows' own `tar` reads a RAR; elsewhere one of the others may be there.
+        let opened = [("unrar", &["x", "-o+", "-inul"][..]), ("7z", &["x", "-y"]), ("bsdtar", &["-xf"]), ("tar", &["-xf"])].iter().any(|(program, args)| {
+            std::process::Command::new(program)
+                .args(*args)
+                .arg(std::path::absolute(archive).unwrap_or_else(|_| archive.to_path_buf()))
+                .current_dir(into)
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .status()
+                .is_ok_and(|s| s.success())
+        });
+        anyhow::ensure!(opened, "{} is a RAR and nothing here opens it: install unrar or 7-Zip, or unpack it yourself and use the ZIP files in it", archive.file_name().unwrap_or_default().to_string_lossy());
         return Ok(());
     }
     let file = std::fs::File::open(archive).with_context(|| format!("open {}", archive.display()))?;
@@ -526,8 +531,7 @@ pub fn cli(args: &[String], root: &Path) -> Result<bool> {
     if shared.exists() {
         data.push(shared);
     } else if let Some(zip) = bundle {
-        let text = std::fs::read_to_string(root.join("../packs.toml")).context("read packs.toml")?;
-        let packs = toml::from_str(&text).context("parse packs.toml")?;
+        let packs = crate::packs::load(&root.join("../packs.toml"))?;
         let unpacked = crate::bundle::unpack(&zip, &work.join(".bundle"), &work.join("assets"), &packs)?;
         // The shoe every belt wears, cut from a stock belt; then the stock
         // mods are not needed beside a new one: only the shared data.

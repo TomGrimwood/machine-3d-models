@@ -1,20 +1,137 @@
-# Each mod archive in the asset bundle, and the folder its files are read from.
-# A pack is found by its name as a ZIP or a RAR, in the bundle or, where the
-# bundle lacks it, in a folder given with `--packs`.
-"EWR170E.zip" = "volvo_ewr170"
-"FS25_LiebherrR924Compact.zip" = "liebherr_r924"
-"FS25_ExcavatorAttachments.zip" = "hex attachments 25"
-"FS22_Excavator_Tools.zip" = "hex attachments 22"
-"FS22_Volvo_ECR145EL_TripleBoom.zip" = "volvo_ecr145"
-"ATC25_Komatsu_D71.zip" = "komatsu_d71"
-"ATC25_JohnDeere335P.zip" = "john_deere_335p"
-"FSM_Komatsu_GD655_FS25_Edit.zip" = "komatsu_gd655"
-"FS25_VolvoFH16Tipper.zip" = "volvo_fh16_tipper"
-"FS17_BBM_RoadGrader.zip" = "bbm_grader_blade"
-"FS25_volvoL90.zip" = "volvo_l90"
-"fs22_komatsu_d375a_fsm.zip" = "fs22_komatsu_d375a_fsm"
-# A pack of three mods, each a ZIP inside it.
-"FS25_CAT_Next_Gen_Dozers_Pack.zip" = "fs25_cat_next_gen_dozers_pack"
-"FS25_LiebherrLR636.zip" = "fs25_liebherrlr636"
-"ATC25_KomatsuHM460.zip" = "komatsu_hm460"
-"FS25_HitachiZX300_NETROS.zip" = "hitachi_zx300"
+# Each mod the machines and tools are made from, by its id: the archive as it
+# is downloaded, where from, and the folder its files are read from (the id,
+# where not stated). A pack is found by its file's name as a ZIP or a RAR, in
+# the bundle or a `--packs` folder; `machines import` also knows a renamed one
+# by what is in it. The files are third-party work: never commit them.
+
+[volvo_ewr170]
+title = "Volvo EWR170E"
+author = "Modsfsls"
+game = "FS25"
+file = "EWR170E.zip"
+url = "https://farmingsimulator25mods.com/volvo-ewr170e-v1-0/"
+size_mb = 15
+
+[liebherr_r924]
+title = "Liebherr R924 Compact"
+author = "kenny456"
+game = "FS25"
+file = "FS25_LiebherrR924Compact.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=368564&title=fs2025"
+size_mb = 62
+
+[hex_attachments_25]
+folder = "hex attachments 25"
+title = "Excavator Attachments"
+author = "kenny456"
+game = "FS25"
+file = "FS25_ExcavatorAttachments.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=311962&title=fs2025"
+size_mb = 35
+
+[hex_attachments_22]
+folder = "hex attachments 22"
+title = "Excavator Tool Pack"
+author = "FS Miner, Elsn82, Nonnus"
+game = "FS22"
+file = "FS22_Excavator_Tools.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=270471&title=fs2022"
+size_mb = 11
+
+[volvo_ecr145]
+title = "Volvo ECR145EL"
+author = "ZzerKow, MatLand Modding"
+game = "FS22"
+file = "FS22_Volvo_ECR145EL_TripleBoom.zip"
+url = "https://fs22.com/farming-simulator-22-mods/forklifts-and-excavators/volvo-ecr145el-with-variable-arm-v1-0/"
+size_mb = 101
+
+[komatsu_d71]
+title = "Komatsu D71PX-24"
+author = "Tri-State Crew"
+game = "FS25"
+file = "ATC25_Komatsu_D71.zip"
+url = "https://modsfile.com/4tcaoh6pcofl/ATC25_Komatsu_D71.zip.html"
+size_mb = 156
+
+[john_deere_335p]
+title = "John Deere 335 P-Tier"
+author = "Tri-State Crew"
+game = "FS25"
+file = "ATC25_JohnDeere335P.zip"
+url = "https://fs25.net/john-deere-335p-v1-0-2/"
+size_mb = 196
+
+[komatsu_gd655]
+title = "Komatsu GD655"
+author = "FS Miner"
+game = "FS25"
+file = "FSM_Komatsu_GD655_FS25_Edit.zip"
+url = "https://modsfile.com/x7zi5pdpkcos/FSM_Komatsu_GD655_FS25_Edit.zip.html"
+size_mb = 30
+
+[volvo_fh16_tipper]
+title = "Volvo FH16 Tipper"
+author = "JensM"
+game = "FS25"
+file = "FS25_VolvoFH16Tipper.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=322795&title=fs2025"
+size_mb = 22
+
+[bbm_grader_blade]
+title = "BBM Grader Blade"
+author = "BanditBooker Modding"
+game = "FS17"
+file = "FS17_BBM_RoadGrader.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=101796&title=fs2017"
+size_mb = 3
+
+[volvo_l90]
+title = "Volvo L90 Pack"
+author = "GIANTS Software"
+game = "FS25"
+file = "FS25_volvoL90.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=369672&title=fs2025"
+size_mb = 47
+
+[fs22_komatsu_d375a_fsm]
+title = "Komatsu D375A"
+author = "FS Miner"
+game = "FS22"
+file = "fs22_komatsu_d375a_fsm.zip"
+url = "https://www.modland.net/farming-simulator-22-mods/quarry-bulldozer-komatsu-d375a-fsm.html"
+size_mb = 38
+
+# Three mods, each a ZIP inside it: any of the three works by itself.
+[fs25_cat_next_gen_dozers_pack]
+title = "Cat Next Gen Dozers Pack"
+author = "TooBad46, Aussie Custom Mods, FS Miner"
+game = "FS25"
+file = "FS25_CAT_Next_Gen_Dozers_Pack.zip"
+url = "https://fs25.net/cat-next-gen-dozers-pack-v1-0/"
+size_mb = 201
+parts = true
+
+[fs25_liebherrlr636]
+title = "Liebherr LR636"
+author = "kenny456"
+game = "FS25"
+file = "FS25_LiebherrLR636.zip"
+url = "https://www.farming-simulator.com/mod.php?mod_id=341085&title=fs2025"
+size_mb = 40
+
+[komatsu_hm460]
+title = "Komatsu HM460"
+author = "Tri-State Crew"
+game = "FS25"
+file = "ATC25_KomatsuHM460.zip"
+url = "https://www.modland.net/fs25-mods/vehicles/komatsu-460-haul-truck.html"
+size_mb = 192
+
+[hitachi_zx300]
+title = "Hitachi ZX300LC-7"
+author = "NETROS"
+game = "FS25"
+file = "FS25_HitachiZX300_NETROS.zip"
+url = "https://www.modland.net/fs25-mods/vehicles/hitachi-zx-300.html"
+size_mb = 177

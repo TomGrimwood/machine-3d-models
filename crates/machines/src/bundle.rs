@@ -2,7 +2,6 @@
 //! ZIPs), FS's shared wheels, and the few files the app loads as they are.
 //! Nothing else in it is read.
 
-use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Cursor, Read, Seek};
 use std::path::{Path, PathBuf};
@@ -10,6 +9,8 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result};
 use rayon::prelude::*;
 use zip::ZipArchive;
+
+use crate::packs::Pack;
 
 /// Everything in a bundle sits under this.
 const PREFIX: &str = "asset-packs/assets/";
@@ -85,20 +86,20 @@ fn is_pack(pack: &str, file: &str) -> bool {
 ///
 /// # Errors
 /// A pack is in none of them, or its archive will not open.
-pub fn add_extra(mods: &Path, extra: &[PathBuf], packs: &BTreeMap<String, String>) -> Result<()> {
+pub fn add_extra(mods: &Path, extra: &[PathBuf], packs: &[Pack]) -> Result<()> {
     let mut missing = Vec::new();
-    for (pack, folder) in packs {
-        let dir = mods.join(folder);
+    for pack in packs {
+        let dir = mods.join(&pack.folder);
         if dir.exists() {
             continue;
         }
-        let named = |ext: &str| Path::new(pack).with_extension(ext);
+        let named = |ext: &str| Path::new(&pack.file).with_extension(ext);
         let Some(archive) = extra
             .iter()
             .flat_map(|e| ARCHIVES.iter().map(move |ext| e.join(named(ext))))
             .find(|p| p.exists())
         else {
-            missing.push(pack.as_str());
+            missing.push(pack.file.as_str());
             continue;
         };
         let work = mods.join(".extra");
@@ -116,11 +117,11 @@ pub fn add_extra(mods: &Path, extra: &[PathBuf], packs: &BTreeMap<String, String
 }
 
 /// Unpack `bundle`: the mods and shared files into `work`, what the app loads
-/// as it is into `out`. `packs` maps a mod zip to its folder.
+/// as it is into `out`.
 ///
 /// # Errors
 /// The bundle is unreadable, or a file cannot be written.
-pub fn unpack(bundle: &Path, work: &Path, out: &Path, packs: &BTreeMap<String, String>) -> Result<Unpacked> {
+pub fn unpack(bundle: &Path, work: &Path, out: &Path, packs: &[Pack]) -> Result<Unpacked> {
     let unpacked = Unpacked { mods: work.join("mods"), shared: work.join("shared") };
     let file = File::open(bundle).with_context(|| format!("open {}", bundle.display()))?;
     let mut archive = ZipArchive::new(file).with_context(|| format!("read {}", bundle.display()))?;
@@ -136,10 +137,10 @@ pub fn unpack(bundle: &Path, work: &Path, out: &Path, packs: &BTreeMap<String, S
         }
         let Some(relative) = name.strip_prefix(PREFIX) else { continue };
         if let Some(pack) = relative.strip_prefix(PACKS) {
-            if let Some((_, folder)) = packs.iter().find(|(named, _)| is_pack(named, pack)) {
+            if let Some(known) = packs.iter().find(|p| is_pack(&p.file, pack)) {
                 let mut bytes = Vec::with_capacity(usize::try_from(entry.size()).unwrap_or(0));
                 entry.read_to_end(&mut bytes)?;
-                mods.push((unpacked.mods.join(folder), pack.to_owned(), bytes));
+                mods.push((unpacked.mods.join(&known.folder), pack.to_owned(), bytes));
             }
         } else if let Some(shared) = relative.strip_prefix(SHARED) {
             write(&mut entry, &unpacked.shared.join(shared))?;

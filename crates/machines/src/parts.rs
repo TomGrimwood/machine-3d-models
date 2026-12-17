@@ -174,12 +174,51 @@ fn part_centres(points: &[DVec3], faces: &[[u32; 3]], pitch: f64) -> Vec<f64> {
         .collect()
 }
 
-/// Write `track/shoe.msh`, the one shoe every tracked machine wears.
+/// A plain shoe in a unit box, for a build without the mod the shoe is cut
+/// from: a plate with one grouser, a chain rail each side of its middle.
+fn made_shoe() -> Mesh {
+    let mut shoe = Mesh::default();
+    for (lo, hi) in [
+        ([-0.48, -0.5, -0.3], [0.48, 0.5, -0.16]),
+        ([-0.42, -0.5, -0.5], [-0.3, 0.5, -0.3]),
+        ([-0.6, 0.05, -0.16], [0.45, 0.1, 0.42]),
+        ([-0.6, -0.1, -0.16], [0.45, -0.05, 0.42]),
+    ] {
+        for axis in 0..3 {
+            let (u, v) = ((axis + 1) % 3, (axis + 2) % 3);
+            for (side, at) in [(false, lo[axis]), (true, hi[axis])] {
+                let corner = |a: f32, b: f32| {
+                    let mut p = [0.0; 3];
+                    (p[axis], p[u], p[v]) = (at, a, b);
+                    p
+                };
+                let quad = [corner(lo[u], lo[v]), corner(hi[u], lo[v]), corner(hi[u], hi[v]), corner(lo[u], hi[v])];
+                let uvs = quad.map(|[x, y, z]: [f32; 3]| [0.5 * (x + 0.5) + 0.5 * (y + 0.5), 0.5 - z]);
+                let faces = if side { [[0, 1, 2], [0, 2, 3]] } else { [[0, 2, 1], [0, 3, 2]] };
+                shoe.extend(&quad, &uvs, &faces);
+            }
+        }
+    }
+    shoe
+}
+
+/// Write `track/shoe.msh`, the one shoe every tracked machine wears whose
+/// mod has none to cut: the D71's, or a plain one where that mod is not here.
 ///
 /// # Errors
 /// The mod's belt cannot be read, or the mesh cannot be written.
 pub fn track_shoe(mods: &Path, out: &Path) -> Result<()> {
-    let scene = Scene::load(&mods.join(TRACK_ART))?;
+    let belt = mods.join(TRACK_ART);
+    let shoe = if belt.exists() { cut_shoe(&belt)? } else { made_shoe() };
+    for tree in ["downscaled", "full_detail"] {
+        shoe.save(&out.join(tree).join("track/shoe.msh"))?;
+    }
+    Ok(())
+}
+
+/// The shoe cut from a mod's belt.
+fn cut_shoe(belt: &Path) -> Result<Mesh> {
+    let scene = Scene::load(belt)?;
     let file = scene.shapes_file.as_deref().context("the belt has no shapes")?;
     let shapes = Shapes::load(file)?;
     let world: Vec<_> = scene.worlds().into_iter().map(affine_z_up).collect();
@@ -191,8 +230,5 @@ pub fn track_shoe(mods: &Path, out: &Path) -> Result<()> {
     }
     let shoe = cut_link(&points, &faces).context("the belt has no link to cut")?;
     anyhow::ensure!(!shoe.faces.is_empty(), "the belt's link is empty");
-    for tree in ["downscaled", "full_detail"] {
-        shoe.save(&out.join(tree).join("track/shoe.msh"))?;
-    }
-    Ok(())
+    Ok(shoe)
 }

@@ -17,8 +17,8 @@ sha256sum asset-packs.zip          # earth-sim's assets.json: bundle_sha256
 ```
 
 A RAR is repacked as a ZIP of the same files (`unrar x` into an empty folder,
-`zip -0 -j`); the build reads either, but a ZIP needs nothing installed. Name
-it in `packs.toml`. `--packs <folder>` is only for trying a mod before this.
+`zip -0 -j`); the build reads either, but a ZIP needs nothing installed. Give
+it its table in `packs.toml`: title, author, link, size. `--packs <folder>` is only for trying a mod before this.
 
 ## 2. The maker's spec sheet, before any building
 

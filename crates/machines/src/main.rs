@@ -6,13 +6,15 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use machines::Machine;
-use machines::tool::{self, Tools};
-use rayon::prelude::*;
+use machines::assets::{Job, cut};
+use machines::tool::Tools;
 
 const USAGE: &str =
     "usage: machines (--bundle <zip> [--packs DIR]... | --mods <unpacked mods> [--data DIR]...) -o <assets> [--machines DIR] [--relock] [name ...]\n\
      --packs: a folder of mod archives (ZIP or RAR) packs.toml names that the bundle does not carry\n\
      --relock: keep this build's models as machines/models.lock (a build says which models a change moved)\n\
+     machines mods [--json]: the mods to download and what each gives; machines import <downloads> -o <dir>:\n\
+     convert those in a folder, each into a folder of its own\n\
      machines inspect <mod>: what a mod states and what of it we do not read; machines new <mod> ...: start a\n\
      machine's spec; machines doctor ...: examine a built machine; machines cut <assets>: cut its whole drawn meshes\n\
      MACHINES_UNCUT=1: full_detail/ left whole (every triangle of the mods), for comparing with the cut";
@@ -23,11 +25,13 @@ fn run() -> Result<bool> {
     match given.first().map(String::as_str) {
         Some("doctor") => return machines::doctor::cli(&given[1..], &root),
         Some("new") => return machines::scaffold::cli(&given[1..], &root),
+        Some("mods") => return machines::import::list(&given[1..]),
+        Some("import") => return machines::import::cli(&given[1..]),
         Some("inspect") => return machines::inspect::cli(&given[1..]),
         Some("cut") => {
             let out = PathBuf::from(given.get(1).context(USAGE)?);
             let names: Vec<String> = Machine::load_all(&root)?.into_iter().map(|m| m.name).collect();
-            cut(&out, &names)?;
+            println!("{}", cut(&out, &names)?);
             return Ok(true);
         }
         _ => {}
@@ -57,8 +61,7 @@ fn run() -> Result<bool> {
     let mods = match bundle {
         Some(zip) => {
             let _ = std::fs::remove_dir_all(&work);
-            let text = std::fs::read_to_string(root.join("../packs.toml")).context("read packs.toml")?;
-            let packs = toml::from_str(&text).context("parse packs.toml")?;
+            let packs = machines::packs::load(&root.join("../packs.toml"))?;
             let unpacked = machines::bundle::unpack(&zip, &work, &out, &packs)?;
             machines::bundle::add_extra(&unpacked.mods, &extra, &packs)?;
             data.push(unpacked.shared);
@@ -66,69 +69,24 @@ fn run() -> Result<bool> {
         }
         None => mods.context(USAGE)?,
     };
-    machines::parts::track_shoe(&mods, &out)?;
     let mut all = Machine::load_all(&root)?;
     if !names.is_empty() {
         all.retain(|m| names.contains(&m.name));
     }
-    let results: Vec<_> = all.par_iter().map(|m| (m, m.build(&mods, &data, &out))).collect();
     let tools = Tools::load(&root.join("../tools.toml"))?;
-    let chosen: Vec<_> = tools.tool.iter().filter(|(id, _)| names.is_empty() || names.contains(id)).collect();
-    let built: Vec<_> = chosen
-        .par_iter()
-        .map(|(id, spec)| {
-            let style = tools.pack.get(&spec.pack).cloned().unwrap_or_default();
-            ((*id).clone(), tool::build(id, spec, &style, &mods, &data, &out))
-        })
-        .collect();
-    let mut ok = true;
-    let (mut tool_rows, mut dig) = (Vec::new(), std::collections::BTreeMap::new());
-    let mut machine_rows = Vec::new();
-    for (id, result) in built {
-        match result {
-            Ok((d, row, measured)) => {
-                println!(
-                    "{:<36} {:>3} bodies {:>3} meshes {:>8} -> {:>7} tris  {}{}",
-                    id,
-                    d.bodies,
-                    d.meshes,
-                    d.full_triangles,
-                    d.triangles,
-                    row.joints.join("+"),
-                    measured.as_ref().map_or_else(String::new, |m| format!(" struck {:.3} m3", m.struck_m3)),
-                );
-                tool_rows.push(row);
-                if let Some(m) = measured {
-                    dig.insert(id, m);
-                }
-            }
-            Err(e) => {
-                ok = false;
-                eprintln!("FAILED {id}: {e:#}");
-            }
-        }
+    let chosen: Vec<&str> = tools.tool.keys().filter(|id| names.is_empty() || names.contains(id)).map(String::as_str).collect();
+    let outcome =
+        Job { mods: &mods, data: &data, out: &out, machines: &all, chosen: &chosen, tools: &tools, partial: !names.is_empty() }.run()?;
+    for line in &outcome.built {
+        println!("{line}");
     }
-    for (machine, result) in results {
-        match result {
-            Ok(d) => {
-                println!(
-                    "{:<30} {:>3} bodies {:>3} meshes {:>8} -> {:>7} tris",
-                    d.name, d.bodies, d.meshes, d.full_triangles, d.triangles
-                );
-                machine_rows.extend(d.row);
-                tool_rows.extend(d.tool_row);
-            }
-            Err(e) => {
-                ok = false;
-                eprintln!("FAILED {}: {e:#}", machine.name);
-            }
-        }
+    for (name, e) in &outcome.failed {
+        eprintln!("FAILED {name}: {e:#}");
     }
-    machines::catalog::write(&out, !names.is_empty(), machine_rows, tool_rows, dig)?;
     let _ = std::fs::remove_dir_all(&work);
     if std::env::var_os(machines::decimate::UNCUT_VAR).is_none() {
         let every: Vec<String> = Machine::load_all(&root)?.into_iter().map(|m| m.name).collect();
-        cut(&out, &every)?;
+        println!("{}", cut(&out, &every)?);
     }
     // The doctor's static checks on every machine built, said and written
     // beside it. They do not fail the build: the doctor is a checker, the
@@ -156,21 +114,7 @@ fn run() -> Result<bool> {
     for line in machines::lock::check(&out, &root, &built, !names.is_empty(), relock)? {
         println!("{line}");
     }
-    Ok(ok)
-}
-
-/// The drawn meshes of every model in `out` cut, those the build wrote whole.
-fn cut(out: &std::path::Path, machines: &[String]) -> Result<()> {
-    let began = std::time::Instant::now();
-    let models = machines::decimate::models_in(out, machines)?;
-    let records = machines::decimate::drawn_meshes(out, &models)?;
-    let (before, after) = records.iter().fold((0, 0), |(b, a), r| (b + r.before, a + r.after));
-    println!(
-        "cut {} drawn meshes, {before} -> {after} triangles, in {:.1} s",
-        records.len(),
-        began.elapsed().as_secs_f64()
-    );
-    Ok(())
+    Ok(outcome.failed.is_empty())
 }
 
 fn main() -> ExitCode {
