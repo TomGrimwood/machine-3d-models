@@ -175,7 +175,7 @@ As it went for the Bobcat 863 (`FS25_Bobcat863Pack.zip`, not in the bundle):
    `machines --mods out/new/mods -o <assets> --machines out/new/machines bobcat_863`,
    and read what `machines doctor` says is red; then `cargo xtask machines
    --assets <assets> bobcat_863` in earth-sim for the driven half.
-5. Name the mod's archive in `packs.toml` and add it to the bundle under
+5. Give the mod its table in `packs.toml` (its link too) and add it to the bundle under
    `asset-packs/assets/fs_packs/` (a ZIP or a RAR, of files or of ZIPs;
    prefer a ZIP, which needs no `unrar`). Until it is in the bundle, build
    with `--packs <folder>` beside `--bundle` (`cargo xtask assets --packs`).

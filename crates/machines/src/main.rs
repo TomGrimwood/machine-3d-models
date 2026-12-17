@@ -57,8 +57,7 @@ fn run() -> Result<bool> {
     let mods = match bundle {
         Some(zip) => {
             let _ = std::fs::remove_dir_all(&work);
-            let text = std::fs::read_to_string(root.join("../packs.toml")).context("read packs.toml")?;
-            let packs = toml::from_str(&text).context("parse packs.toml")?;
+            let packs = machines::packs::load(&root.join("../packs.toml"))?;
             let unpacked = machines::bundle::unpack(&zip, &work, &out, &packs)?;
             machines::bundle::add_extra(&unpacked.mods, &extra, &packs)?;
             data.push(unpacked.shared);
