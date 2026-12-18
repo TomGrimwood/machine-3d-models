@@ -8,6 +8,7 @@ model = "loader_lr636"
 source = "fs25_liebherrlr636/liebherrLR636.xml"
 bundle = "fs25_liebherrlr636/lr636loader.xml"
 art = "loader_lr636"
+picture = "liebherr_lr636"
 body_color = [0.95, 0.72, 0.05, 1.0]
 weld = true
 

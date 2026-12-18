@@ -191,6 +191,15 @@ pub struct Port {
     pub tips: bool,
 }
 
+impl Port {
+    /// Whether a tool whose input is `input` can hang here.
+    #[must_use]
+    pub fn accepts(&self, input: &Self) -> bool {
+        self.joint_type == input.joint_type
+            && (self.sub_types.is_empty() || input.sub_types.is_empty() || self.sub_types.iter().any(|s| input.sub_types.contains(s)))
+    }
+}
+
 /// How a bucket's J and Z were found.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct BucketRow {

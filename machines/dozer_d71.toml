@@ -3,6 +3,7 @@ class = "dozer"
 model = "dozer_d71"
 source = "komatsu_d71/xml/D71PXi.xml"
 art = "komatsu_d71"
+picture = "d71px"
 hidden = ["Armature.003", "Bottom Body Bones", "Col", "ExactFillRootNodeDef", "ExactFillRootNodeFuel", "Flags", "ICTrigger", "LeftTrack", "Player", "RightTrack", "ShadowFocusBox", "TopCylinderBones", "leveler"]
 carrier = ["0>1", "0>3", "0>4", "0>0"]
 body_color = [0.95, 0.72, 0.05, 1.0]

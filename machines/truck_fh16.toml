@@ -3,6 +3,7 @@ class = "truck"
 model = "truck_fh16"
 source = "volvo_fh16_tipper/FH16tipper.xml"
 art = "volvo_fh16_tipper"
+picture = "fh16"
 hidden = ["bones", "cameras", "characterTargets", "collision", "collisions", "coverRoot", "effects", "exitPoint", "exitPointPassenger", "extension", "fillUnit", "fillVolumes", "references", "shadowFocusBox", "silageExtension", "wheelChocks"]
 body_color = [0.92, 0.92, 0.9, 1.0]
 # [ASM] 90 kN m on its 0.54 m tyres, as it was built before the tyre rules.

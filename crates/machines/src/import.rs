@@ -23,7 +23,7 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use crate::assets::{Job, cut};
+use crate::assets::{Job, cut, draw};
 use crate::packs::{self, Pack};
 use crate::tool::Tools;
 use crate::{Machine, scaffold, specs, wheels};
@@ -239,6 +239,7 @@ fn convert(recipes: &Recipes, pack: &Pack, from: &[PathBuf], data: &Path, work: 
     }
     let names: Vec<String> = machines.into_iter().map(|m| m.name).collect();
     cut(&out, &names)?;
+    let _ = draw(&out, &outcome.pictures);
     let left: Vec<String> = outcome.failed.iter().map(|(name, why)| format!("{name} ({why:#})")).collect();
     Ok((!left.is_empty()).then(|| format!("left out: {}", left.join(", "))))
 }

@@ -1,12 +1,12 @@
 //! `machines --bundle <zip> -o <assets> [name ...]`, or from unpacked mods with
 //! `--mods <dir> --data <dir>`.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use machines::Machine;
-use machines::assets::{Job, cut};
+use machines::assets::{Job, cut, draw};
 use machines::tool::Tools;
 
 const USAGE: &str =
@@ -16,7 +16,8 @@ const USAGE: &str =
      machines mods [--json]: the mods to download and what each gives; machines import <downloads> -o <dir>:\n\
      convert those in a folder, each into a folder of its own\n\
      machines inspect <mod>: what a mod states and what of it we do not read; machines new <mod> ...: start a\n\
-     machine's spec; machines doctor ...: examine a built machine; machines cut <assets>: cut its whole drawn meshes\n\
+     machine's spec; machines doctor ...: examine a built machine; machines cut <assets>: cut its whole drawn meshes;\n\
+     machines picture <model.xml> <png> [--tool]: draw a built model's picture again (--tool: as a machine carries it), alone\n\
      MACHINES_UNCUT=1: full_detail/ left whole (every triangle of the mods), for comparing with the cut";
 
 fn run() -> Result<bool> {
@@ -28,6 +29,18 @@ fn run() -> Result<bool> {
         Some("mods") => return machines::import::list(&given[1..]),
         Some("import") => return machines::import::cli(&given[1..]),
         Some("inspect") => return machines::inspect::cli(&given[1..]),
+        Some("picture") => {
+            use machines::picture::{Picture, Stand};
+            let (xml, png, stand) = match &given[1..] {
+                [xml, png] => (xml, png, Stand::Machine),
+                [xml, png, tool] if tool == "--tool" => (xml, png, Stand::Tool([1.0, 0.0, 0.0, 0.0])),
+                _ => bail!(USAGE),
+            };
+            let began = std::time::Instant::now();
+            Picture { model: xml.clone(), png: png.clone(), stand, carries: None }.write(Path::new(""))?;
+            println!("{png} in {:.0} ms", began.elapsed().as_secs_f64() * 1000.0);
+            return Ok(true);
+        }
         Some("cut") => {
             let out = PathBuf::from(given.get(1).context(USAGE)?);
             let names: Vec<String> = Machine::load_all(&root)?.into_iter().map(|m| m.name).collect();
@@ -58,6 +71,7 @@ fn run() -> Result<bool> {
     let out = out.context(USAGE)?;
     std::fs::create_dir_all(&out).with_context(|| format!("create {}", out.display()))?;
     let work = out.join(".unpacked");
+    let mut brought = Vec::new();
     let mods = match bundle {
         Some(zip) => {
             let _ = std::fs::remove_dir_all(&work);
@@ -65,6 +79,7 @@ fn run() -> Result<bool> {
             let unpacked = machines::bundle::unpack(&zip, &work, &out, &packs)?;
             machines::bundle::add_extra(&unpacked.mods, &extra, &packs)?;
             data.push(unpacked.shared);
+            brought = unpacked.kept;
             unpacked.mods
         }
         None => mods.context(USAGE)?,
@@ -88,6 +103,9 @@ fn run() -> Result<bool> {
         let every: Vec<String> = Machine::load_all(&root)?.into_iter().map(|m| m.name).collect();
         println!("{}", cut(&out, &every)?);
     }
+    // A picture the bundle brings is the one shown.
+    let pictures: Vec<_> = outcome.pictures.iter().filter(|p| !brought.iter().any(|b| *b == Path::new(&p.png))).cloned().collect();
+    println!("{}", draw(&out, &pictures));
     // The doctor's static checks on every machine built, said and written
     // beside it. They do not fail the build: the doctor is a checker, the
     // assets are written either way; the last line names the red ones.

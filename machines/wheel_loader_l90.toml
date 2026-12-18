@@ -4,6 +4,7 @@ class = "wheel_loader"
 model = "wheel_loader_l90"
 source = "volvo_l90/vehicles/volvo/l90/l90.xml"
 art = "volvo_l90"
+picture = "volvo_l90"
 hidden = []
 body_color = [0.96, 0.69, 0.05, 1.0]
 # [ASM] near the L90H's breakout, as wheel loaders' tractive force is.

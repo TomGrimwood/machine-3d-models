@@ -193,6 +193,14 @@ impl Mesh {
     /// # Errors
     /// The file cannot be read, or is not a whole `.msh`.
     pub fn load(path: &Path) -> Result<(Self, usize)> {
+        Self::load_with_normals(path).map(|(mesh, normals)| (mesh, normals.len()))
+    }
+
+    /// A `.msh` as [`Self::save_with_normals`] writes it, and its normals.
+    ///
+    /// # Errors
+    /// The file cannot be read, or is not a whole `.msh`.
+    pub fn load_with_normals(path: &Path) -> Result<(Self, Vec<[f32; 3]>)> {
         let bytes = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
         let word = |i: usize| -> Option<[u8; 4]> { bytes.get(i * 4..i * 4 + 4)?.try_into().ok() };
         let count = |i: usize| word(i).and_then(|w| usize::try_from(i32::from_le_bytes(w)).ok());
@@ -203,13 +211,13 @@ impl Mesh {
         }
         let float = |i: usize| word(i).map_or(0.0, f32::from_le_bytes);
         let int = |i: usize| word(i).map_or(0, u32::from_le_bytes);
-        let (p0, t0, f0) = (4, 4 + nv * 3 + nn * 3, 4 + nv * 3 + nn * 3 + nt * 2);
+        let (p0, n0, t0, f0) = (4, 4 + nv * 3, 4 + nv * 3 + nn * 3, 4 + nv * 3 + nn * 3 + nt * 2);
         let mesh = Self {
             positions: (0..nv).map(|v| std::array::from_fn(|c| float(p0 + v * 3 + c))).collect(),
             uvs: (0..nt).map(|v| std::array::from_fn(|c| float(t0 + v * 2 + c))).collect(),
             faces: (0..nf).map(|f| std::array::from_fn(|c| int(f0 + f * 3 + c))).collect(),
         };
-        Ok((mesh, nn))
+        Ok((mesh, (0..nn).map(|v| std::array::from_fn(|c| float(n0 + v * 3 + c))).collect()))
     }
 
     /// Fewer triangles at about `ratio`, seams and open edges held; `None`

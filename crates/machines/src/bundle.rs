@@ -26,6 +26,8 @@ pub struct Unpacked {
     pub mods: PathBuf,
     /// Stands in for FS's `$data`.
     pub shared: PathBuf,
+    /// What it put into the assets as the app loads it, from them.
+    pub kept: Vec<PathBuf>,
 }
 
 fn write(entry: &mut impl Read, path: &Path) -> Result<()> {
@@ -122,7 +124,7 @@ pub fn add_extra(mods: &Path, extra: &[PathBuf], packs: &[Pack]) -> Result<()> {
 /// # Errors
 /// The bundle is unreadable, or a file cannot be written.
 pub fn unpack(bundle: &Path, work: &Path, out: &Path, packs: &[Pack]) -> Result<Unpacked> {
-    let unpacked = Unpacked { mods: work.join("mods"), shared: work.join("shared") };
+    let mut unpacked = Unpacked { mods: work.join("mods"), shared: work.join("shared"), kept: Vec::new() };
     let file = File::open(bundle).with_context(|| format!("open {}", bundle.display()))?;
     let mut archive = ZipArchive::new(file).with_context(|| format!("read {}", bundle.display()))?;
     let mut mods: Vec<(PathBuf, String, Vec<u8>)> = Vec::new();
@@ -146,6 +148,7 @@ pub fn unpack(bundle: &Path, work: &Path, out: &Path, packs: &[Pack]) -> Result<
             write(&mut entry, &unpacked.shared.join(shared))?;
         } else if KEPT.iter().any(|k| relative == *k || (k.ends_with('/') && relative.starts_with(k))) {
             write(&mut entry, &out.join(relative))?;
+            unpacked.kept.push(PathBuf::from(relative));
         }
     }
     mods.into_par_iter().try_for_each(|(dir, pack, bytes)| {

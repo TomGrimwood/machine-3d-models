@@ -31,6 +31,7 @@ pub mod motion_path;
 pub mod pads;
 pub mod packs;
 pub mod paint;
+pub mod picture;
 pub mod published;
 pub mod pose;
 pub mod ripper;
@@ -295,6 +296,10 @@ pub struct Machine {
     pub bundle: Option<PathBuf>,
     /// Its mesh folder, under `downscaled/` and `full_detail/`.
     pub art: String,
+    /// The name its picture is filed under (`icons/<picture>.png`,
+    /// [`picture`]): what the simulator calls the machine, where that is not
+    /// the spec's name.
+    pub picture: Option<String>,
     #[serde(default)]
     pub hidden: Vec<String>,
     /// The nodes that draw its mirrors' glass, where the mod neither lists

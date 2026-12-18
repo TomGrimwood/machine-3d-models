@@ -4,6 +4,7 @@ class = "hauler"
 model = "hauler_hm460"
 source = "komatsu_hm460/xml/HM460.xml"
 art = "komatsu_hm460"
+picture = "hm460"
 body_color = [0.98, 0.76, 0.05, 1.0]
 # The mod's camera, trigger and fill-target helpers: not the machine's.
 hidden = ["Cameras", "IC", "ExactFillRootNode"]

@@ -179,7 +179,8 @@ As it went for the Bobcat 863 (`FS25_Bobcat863Pack.zip`, not in the bundle):
    `asset-packs/assets/fs_packs/` (a ZIP or a RAR, of files or of ZIPs;
    prefer a ZIP, which needs no `unrar`). Until it is in the bundle, build
    with `--packs <folder>` beside `--bundle` (`cargo xtask assets --packs`).
-6. earth-sim's roster: a `ChassisKind` variant with its token, MJCF and
+6. earth-sim's roster: a `ChassisKind` variant with its token (the spec's
+   `picture`, so the build's `icons/<token>.png` is its icon), MJCF and
    MRPI id, a `MachineClass::of` arm and its `ClassSpec` (a dozer is one
    `dozer!` line in `machine`'s `class.rs`); its pack carriers and added
    fittings in `visuals`' `fittings` (a dozer's from its eye and cab glass),

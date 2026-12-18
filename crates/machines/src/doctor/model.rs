@@ -91,6 +91,8 @@ pub struct Geom {
     pub world: Pose,
     pub mesh: Option<String>,
     pub material: Option<String>,
+    /// Its own colour, where it states one.
+    pub rgba: Option<[f64; 4]>,
     pub contype: u32,
     pub conaffinity: u32,
     pub group: i32,
@@ -160,6 +162,14 @@ pub struct Equality {
     pub anchor: Option<DVec3>,
 }
 
+/// A material: its colour, and the picture laid over it.
+#[derive(Clone, Debug)]
+pub struct Material {
+    pub rgba: [f64; 4],
+    /// Its texture's file.
+    pub texture: Option<PathBuf>,
+}
+
 /// A mesh asset, its vertices scaled, in its own frame.
 #[derive(Clone, Debug, Default)]
 pub struct MeshAsset {
@@ -182,7 +192,7 @@ pub struct Model {
     pub equalities: Vec<Equality>,
     pub numerics: BTreeMap<String, Vec<f64>>,
     pub meshes: BTreeMap<String, MeshAsset>,
-    pub materials: Vec<String>,
+    pub materials: BTreeMap<String, Material>,
     /// Body pairs whose contacts are excluded.
     pub excludes: Vec<(String, String)>,
     pub sites: Vec<Site>,
@@ -190,6 +200,10 @@ pub struct Model {
 
 fn floats(s: &str) -> Vec<f64> {
     s.split_whitespace().filter_map(|t| t.parse().ok()).collect()
+}
+
+fn rgba(s: &str) -> Option<[f64; 4]> {
+    <[f64; 4]>::try_from(floats(s)).ok()
 }
 
 fn vec3(s: &str) -> DVec3 {
@@ -392,6 +406,7 @@ impl Reader<'_> {
             world,
             mesh,
             material: get("material"),
+            rgba: get("rgba").and_then(|c| rgba(&c)),
             contype: u32::try_from(int("contype", 1)).unwrap_or(0),
             conaffinity: u32::try_from(int("conaffinity", 1)).unwrap_or(0),
             group: i32::try_from(int("group", 0)).unwrap_or(0),
@@ -439,6 +454,7 @@ impl Model {
         let dir = path.parent().unwrap_or(Path::new("."));
         let compiler = root.children().find(|c| c.has_tag_name("compiler"));
         let meshdir = compiler.and_then(|c| c.attribute("meshdir")).unwrap_or("");
+        let texturedir = compiler.and_then(|c| c.attribute("texturedir")).unwrap_or("");
         let mut reader = Reader {
             defaults: Defaults::new(),
             degrees: compiler.and_then(|c| c.attribute("angle")) != Some("radian"),
@@ -461,8 +477,13 @@ impl Model {
         {
             reader.model.timestep = t;
         }
-        for asset in root.children().filter(|c| c.has_tag_name("asset")) {
-            for a in asset.children().filter(Node::is_element) {
+        let assets = || root.children().filter(|c| c.has_tag_name("asset")).flat_map(|a| a.children().filter(Node::is_element));
+        let textures: BTreeMap<&str, PathBuf> = assets()
+            .filter(|a| a.has_tag_name("texture"))
+            .filter_map(|t| Some((t.attribute("name")?, dir.join(texturedir).join(t.attribute("file")?))))
+            .collect();
+        {
+            for a in assets() {
                 match a.tag_name().name() {
                     "mesh" => {
                         let Some(name) = a.attribute("name").or_else(|| a.attribute("file")) else { continue };
@@ -477,7 +498,14 @@ impl Model {
                         let vertices = read.unwrap_or_default().into_iter().map(|v| v * scale).collect();
                         reader.model.meshes.insert(name.to_owned(), MeshAsset { file, scale, vertices, found });
                     }
-                    "material" => reader.model.materials.extend(a.attribute("name").map(str::to_owned)),
+                    "material" => {
+                        let Some(name) = a.attribute("name") else { continue };
+                        let material = Material {
+                            rgba: a.attribute("rgba").and_then(rgba).unwrap_or([1.0; 4]),
+                            texture: a.attribute("texture").and_then(|t| textures.get(t)).cloned(),
+                        };
+                        reader.model.materials.insert(name.to_owned(), material);
+                    }
                     _ => {}
                 }
             }

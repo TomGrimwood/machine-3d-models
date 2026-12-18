@@ -5,6 +5,7 @@ class = "dozer"
 model = "dozer_d7"
 source = "fs25_cat_next_gen_dozers_pack/FS25_CAT_D7NG_FS25/Catd7.xml"
 art = "dozer_d7"
+picture = "cat_d7"
 # Cat Yellow, #FFCD11.
 body_color = [1.0, 0.804, 0.067, 1.0]
 # Black track: the mod paints its links with its body's colour.
