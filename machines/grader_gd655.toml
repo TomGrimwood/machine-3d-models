@@ -3,6 +3,7 @@ class = "grader"
 model = "grader_gd655"
 source = "komatsu_gd655/komatsu_gd655.xml"
 art = "komatsu_gd655"
+picture = "gd655"
 hidden = ["Attacher", "Col", "Sign", "ai", "cameras", "camerasInte", "edit1", "exactFillRootNodeFuel", "exhaustParticleNode", "exitPoint", "fillUnit", "leveler", "playerRootTrans", "shadowFocusBox"]
 body_color = [0.95, 0.72, 0.05, 1.0]
 weld = true

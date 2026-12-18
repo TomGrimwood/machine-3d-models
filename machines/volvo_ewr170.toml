@@ -3,6 +3,7 @@ class = "excavator"
 model = "volvo_ewr170e"
 source = "volvo_ewr170/VolvoEWR170E.xml"
 art = "volvo_ewr170"
+picture = "ewr170"
 hidden = ["atch", "dynamic hoses", "lb", "lb2", "movingPartsChassi"]
 carrier = ["chassi", "backAxle", "frontChassiMount", "rearChassiMount"]
 body_color = [0.0, 0.39, 0.64, 1.0]

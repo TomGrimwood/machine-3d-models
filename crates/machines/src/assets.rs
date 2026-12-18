@@ -9,6 +9,7 @@ use anyhow::{Context, Result};
 use rayon::prelude::*;
 
 use crate::tool::{self, Tools};
+use crate::picture::{self, Picture, Stand};
 use crate::{Machine, catalog, decimate, parts};
 
 /// What to build, from where, into where.
@@ -32,6 +33,8 @@ pub struct Outcome {
     pub built: Vec<String>,
     /// Name and why, each that was not.
     pub failed: Vec<(String, anyhow::Error)>,
+    /// What [`draw`] is to picture: every machine and tool built.
+    pub pictures: Vec<Picture>,
 }
 
 impl Job<'_> {
@@ -53,8 +56,9 @@ impl Job<'_> {
                 (id, tool::build(id, spec, &style, mods, data, out))
             })
             .collect();
-        let mut outcome = Outcome { built: Vec::new(), failed: Vec::new() };
+        let mut outcome = Outcome { built: Vec::new(), failed: Vec::new(), pictures: Vec::new() };
         let (mut tool_rows, mut machine_rows, mut dig) = (Vec::new(), Vec::new(), BTreeMap::new());
+        let (mut drawn_machines, mut drawn_tools) = (Vec::new(), Vec::new());
         for (id, result) in tools {
             match result {
                 Ok((d, row, measured)) => {
@@ -68,6 +72,7 @@ impl Job<'_> {
                         row.joints.join("+"),
                         measured.as_ref().map_or_else(String::new, |m| format!(" struck {:.3} m3", m.struck_m3)),
                     ));
+                    drawn_tools.push((row.id.clone(), row.pack.clone(), row.file.clone()));
                     tool_rows.push(row);
                     dig.extend(measured.map(|m| (id.to_owned(), m)));
                 }
@@ -81,13 +86,24 @@ impl Job<'_> {
                         "{:<30} {:>3} bodies {:>3} meshes {:>8} -> {:>7} tris",
                         d.name, d.bodies, d.meshes, d.full_triangles, d.triangles
                     ));
+                    match &d.tool_row {
+                        Some(tool) => drawn_tools.push((tool.id.clone(), tool.pack.clone(), tool.file.clone())),
+                        // A variant is shown as the machine it is one of.
+                        None if machine.base.is_some() => {}
+                        None => drawn_machines.push((d.name.clone(), machine.picture.clone().unwrap_or_else(|| machine.name.clone()))),
+                    }
                     machine_rows.extend(d.row);
                     tool_rows.extend(d.tool_row);
                 }
                 Err(e) => outcome.failed.push((machine.name.clone(), e)),
             }
         }
-        catalog::write(out, self.partial, machine_rows, tool_rows, dig)?;
+        let catalog = catalog::write(out, self.partial, machine_rows, tool_rows, dig)?;
+        // A machine with its own pack's bucket, a tool stood as its pack's
+        // machine carries it.
+        let machines = drawn_machines.iter().map(|(stem, name)| Picture::machine(&format!("{stem}.xml"), name, catalog.own_bucket(stem)));
+        let tools = drawn_tools.iter().map(|(id, pack, file)| Picture::tool(file, id, Stand::Tool(catalog.pack_frame(pack))));
+        outcome.pictures = machines.chain(tools).collect();
         Ok(outcome)
     }
 }
@@ -107,4 +123,14 @@ pub fn cut(out: &Path, machines: &[String]) -> Result<String> {
         records.len(),
         began.elapsed().as_secs_f64()
     ))
+}
+
+/// Draw the pictures of what a build wrote ([`Outcome::pictures`]), from its
+/// drawn meshes as they stand: after [`cut`], so as they are shown. What it
+/// came to.
+#[must_use]
+pub fn draw(out: &Path, pictures: &[Picture]) -> String {
+    let began = Instant::now();
+    let drawn = picture::draw(out, pictures);
+    format!("drew {drawn} of {} pictures in {:.1} s", pictures.len(), began.elapsed().as_secs_f64())
 }

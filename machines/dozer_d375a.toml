@@ -5,6 +5,7 @@ class = "dozer"
 model = "dozer_d375a"
 source = "fs22_komatsu_d375a_fsm/375ADozer.xml"
 art = "dozer_d375a"
+picture = "komatsu_d375a"
 body_color = [0.95, 0.72, 0.05, 1.0]
 weld = true  # FROM dozer_d71
 

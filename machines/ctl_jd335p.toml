@@ -3,6 +3,7 @@ class = "loader"
 model = "ctl_jd335p"
 source = "john_deere_335p/xml/335P.xml"
 art = "john_deere_335p"
+picture = "jd335p"
 hidden = ["Col", "ExactFillRootNode", "IC", "LeftTrackNode", "Player", "PlayerTrigger", "RightTrackNode", "ShadowFocusBox"]
 carrier = ["0>0", "0>2", "0>3", "0>4"]
 body_color = [0.98, 0.7, 0.05, 1.0]
