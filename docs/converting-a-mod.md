@@ -39,6 +39,9 @@ or one listing, hours before it was found by driving. Before any run:
   for. Is every function the real machine has there (lift, tilt, angle,
   ripper)? Is anything the machine needs a separate store item of the mod
   (a blade, a ripper, a ROPS bundled by a store XML)?
+- Its picture, which the build has already drawn: `icons/<name>.png` in the
+  assets (`thumbs/<tool>.png` for a tool). Paint, glass, tracks or tyres, the
+  arm out of its front, its own bucket on it the right way round.
 - The render set (`cargo xtask machines --sheets <stem>` in earth-sim):
   `render_drawn`, `render_collision`, `render_com`. Open them.
   - The tool on the machine is this mod's own, the right way round, drawn once.
@@ -115,8 +118,9 @@ Never by changing the simulator, and never by tuning until a run looks right.
 The driven doctor (`cargo xtask machines <stem>`, MuJoCo alone), then one
 short drive on the soil from a scratch assets folder (`--into`,
 `EARTH_SIM_ASSETS`): stand, pivot, push or crowd, back out. Then the roster
-line and icon in earth-sim, the pin, and `cargo xtask scripts` (its history
-says whether any stock machine moved).
+line in earth-sim, its token as the spec's `picture` (the build draws
+`icons/<picture>.png`, the icon earth-sim shows), the pin, and `cargo xtask
+scripts` (its history says whether any stock machine moved).
 
 ## The cab
 

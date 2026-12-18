@@ -22,7 +22,9 @@ machines import ~/Downloads -o ~/mods  # convert the ones that are there
 Nothing else is needed, not even this checkout: the program carries its
 specs. Each mod becomes a folder of its own, `~/mods/<id>/`, laid out as any
 build's assets. Run it again and it converts what is new or changed and
-removes what is no longer among the downloads. A mod is known by what is in
+removes what is no longer among the downloads. Each machine and tool comes
+with its picture (below), so a program that lists them needs nothing else to
+show them. A mod is known by what is in
 it, so a renamed file is fine, and other archives are left alone. A RAR needs
 `unrar`, 7-Zip or Windows' own `tar`. `--json` on `mods`, and `import` always,
 speak JSON to a program that runs them (`crates/machines/src/import.rs`).
@@ -39,7 +41,8 @@ the D71's track shoe wears a plain one (`parts.rs`).
 - `assets/fs_packs/`: the original Farming Simulator mod zips, unmodified.
   They are third-party work: do not commit or publish them.
 - `assets/`: FS's shared wheels, and the thumbnails, wear maps and world the
-  app loads as they are.
+  app loads as they are. A tool's thumbnail from the bundle is kept over the
+  one the build would draw.
 
 ## Layout
 
@@ -69,7 +72,18 @@ as jobs to do), and the lock (`machines/models.lock`: every build says which
 models a change moved; `--relock` keeps them).
 
 A build writes `<name>.xml`, `downscaled/`, `full_detail/`, `fs/<pack>/`,
-`fs/catalog.toml` and `fs/dig_tools.toml`.
+`fs/catalog.toml` and `fs/dig_tools.toml`, and a picture of each thing built:
+`icons/<name>.png` for a machine, `thumbs/<tool>.png` for a tool.
+
+The pictures are drawn by the build itself (`crates/machines/src/picture.rs`),
+with no window and no GPU: the model just written, in its own colours and
+textures, seen from its front corner on a clear ground, 384 pixels square. A
+machine is named by its spec's `picture` (what the simulator calls it:
+`d71px` for `dozer_d71`), or the spec's name where that is not stated, and
+carries the first bucket of its own mod that fits it; an excavator whose mod
+brings no bucket is drawn with none. A tool stands as a machine carries it.
+A variant of another machine (`base`) has no picture of its own.
+`machines picture <model.xml> <png>` draws one again.
 
 `full_detail/` is what a simulator draws: every mesh cut by meshopt as far as
 its own stop rules allow (`crates/machines/src/decimate.rs`), with smooth
