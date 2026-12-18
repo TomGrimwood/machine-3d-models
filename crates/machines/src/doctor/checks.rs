@@ -874,7 +874,7 @@ fn render_meshes(c: &Ctx) -> Vec<Finding> {
     }
     for (gi, g) in m.geoms.iter().enumerate() {
         if let Some(mat) = &g.material
-            && !m.materials.contains(mat) {
+            && !m.materials.contains_key(mat) {
                 out.push(find("render.materials", g.label(m, gi), format!("material `{mat}`"), "defined in <asset>", Level::Fail, "MuJoCo will not compile a geom on a material it does not have"));
             }
         if g.shape == Shape::Mesh && !g.collides() {
