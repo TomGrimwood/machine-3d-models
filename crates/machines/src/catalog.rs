@@ -11,6 +11,7 @@ use glam::{DMat3, DQuat, DVec3};
 use serde::{Deserialize, Serialize};
 
 use crate::measure::Measured;
+use crate::picture::Carried;
 use crate::tool::{Port, ToolRow};
 
 /// One machine variant.
@@ -41,6 +42,37 @@ pub struct Catalog {
     pub machines: Vec<MachineRow>,
     #[serde(default)]
     pub tools: Vec<ToolRow>,
+}
+
+impl Catalog {
+    /// The frame `pack`'s tools are written in, as a rotation onto the
+    /// canonical attacher frame: that of the pack's machine (the machine of
+    /// the very folder first), a tool's raw input being its machine's raw
+    /// mount; none for a pack with no machine, whose tools are canonical.
+    #[must_use]
+    pub fn pack_frame(&self, pack: &str) -> [f64; 4] {
+        let own = self.machines.iter().find(|m| m.pack == pack);
+        own.or_else(|| self.machines.iter().find(|m| in_pack(pack, &m.pack))).map_or([1.0, 0.0, 0.0, 0.0], |m| m.frame)
+    }
+
+    /// The bucket machine `stem` is pictured with: the first of its own
+    /// pack's that hangs on one of its mounts. A machine whose mod brings no
+    /// bucket is pictured as it is, with none.
+    #[must_use]
+    pub fn own_bucket(&self, stem: &str) -> Option<Carried> {
+        let machine = self.machines.iter().find(|m| m.stem == stem)?;
+        let mut own = self.tools.iter().filter(|t| t.bucket.is_some() && in_pack(&t.pack, &machine.pack));
+        let (tool, mount, input) =
+            own.find_map(|t| machine.mounts.iter().find_map(|m| Some((t, m, t.inputs.iter().find(|i| m.accepts(i))?))))?;
+        Some(Carried {
+            model: tool.file.clone(),
+            root: tool.root.clone(),
+            mount: mount.site.clone(),
+            input: input.site.clone(),
+            mount_frame: machine.frame,
+            input_frame: self.pack_frame(&tool.pack),
+        })
+    }
 }
 
 /// The rotation, in `mount`'s frame, onto the canonical attacher frame: X to
@@ -89,6 +121,7 @@ pub fn mod_id(source: &Path) -> String {
 
 /// Write `machines` and `tools` into the catalog under `out`, and `dig` into
 /// the dig tools: over what is there for a `partial` build, afresh for a whole one.
+/// The catalog as written.
 ///
 /// # Errors
 /// A file cannot be read or written.
@@ -98,7 +131,7 @@ pub fn write(
     machines: Vec<MachineRow>,
     tools: Vec<ToolRow>,
     dig: BTreeMap<String, Measured>,
-) -> Result<()> {
+) -> Result<Catalog> {
     let dir = out.join("fs");
     std::fs::create_dir_all(&dir).with_context(|| format!("create {}", dir.display()))?;
     let path = dir.join("catalog.toml");
@@ -126,5 +159,5 @@ pub fn write(
     all.extend(dig);
     let _ = std::fs::remove_file(&path);
     std::fs::write(&path, toml::to_string(&all)?).with_context(|| format!("write {}", path.display()))?;
-    Ok(())
+    Ok(catalog)
 }
